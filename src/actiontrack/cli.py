@@ -53,6 +53,8 @@ from actiontrack.report import (
     render_draft_preview,
     render_ingest,
     render_items,
+    render_show,
+    show_json,
 )
 from actiontrack.store import Store
 
@@ -263,6 +265,30 @@ def reopen(
         console.print(f"{item.id} reopened: {item.task}")
     else:
         console.print(f"{item.id} is already open; nothing changed.")
+
+
+@app.command()
+@handle_errors
+def show(
+    ctx: typer.Context,
+    item_id: Annotated[str, typer.Argument(metavar="ID", help="Item id, e.g. AT-0004.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Print as JSON.")] = False,
+) -> None:
+    """Show every detail of one item: sources (file:line), linked items, audit log."""
+    settings = _options(ctx).settings()
+    with Store.open(settings.db_path) as store:
+        record = store.get_item(item_id)
+        linked = [
+            r.to_item()
+            for r in (store.items_in_group(record.group_id) if record.group_id else [])
+            if r.id != record.id
+        ]
+        audit = store.audit_for(record.id)
+    item = record.to_item()
+    if json_output:
+        typer.echo(show_json(item, linked, audit, settings.today))
+    else:
+        render_show(item, linked, audit, settings.today, make_console())
 
 
 # --------------------------------------------------------------------------- followup

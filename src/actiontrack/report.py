@@ -14,7 +14,7 @@ from rich.table import Table
 from rich.text import Text
 
 from actiontrack.email_drafts import EmailDraft
-from actiontrack.models import ActionItem, IngestReport, OwnerStatus
+from actiontrack.models import ActionItem, AuditEntry, IngestReport, OwnerStatus
 
 
 def make_console() -> Console:
@@ -156,3 +156,92 @@ def render_draft_preview(draft: EmailDraft, console: Console) -> None:
     )
     for warning in draft.warnings:
         console.print(Text(f"⚠ {warning}", style="yellow"))
+
+
+# --------------------------------------------------------------------------- show (R34)
+
+
+def show_json(
+    item: ActionItem, linked: Sequence[ActionItem], audit: Sequence[AuditEntry], today: date
+) -> str:
+    return json.dumps(
+        {
+            "item": item_dict(item, today),
+            "linked": [{"id": i.id, "owner": i.owner, "task": i.task} for i in linked],
+            "audit": [a.model_dump(mode="json") for a in audit],
+        },
+        indent=2,
+        ensure_ascii=False,
+    )
+
+
+def render_show(
+    item: ActionItem,
+    linked: Sequence[ActionItem],
+    audit: Sequence[AuditEntry],
+    today: date,
+    console: Console,
+) -> None:
+    lines = Text()
+    lines.append(f"{item.id}  {item.task}\n", style="bold")
+    lines.append(f"Owner: {owner_label(item)} [{item.owner_status.value}]")
+    if item.owner_raw:
+        lines.append(f" · written as {item.owner_raw!r}")
+    lines.append(f" · email {item.owner_email or '-'}\n")
+    if item.owner_candidates:
+        lines.append(f"Candidates: {', '.join(item.owner_candidates)} (not guessed)\n")
+    if item.collaborators:
+        lines.append(f"Collaborators: {', '.join(item.collaborators)}\n")
+    due = item.due_date.isoformat() if item.due_date else "-"
+    lines.append(f"Due: {due} [{item.due_status.value}]")
+    if item.due_raw:
+        lines.append(f" · phrase {item.due_raw!r}")
+    lines.append("\n")
+    status = status_label(item, today)
+    lines.append(f"Status: {status}")
+    if item.completed_at:
+        by = item.completed_by.value if item.completed_by else "?"
+        lines.append(f" · completed {item.completed_at} by {by}")
+    lines.append("\n")
+    lines.append(
+        f"First seen {item.first_seen} · last seen {item.last_seen} · "
+        f"fingerprint {item.fingerprint}"
+    )
+    if item.group_id:
+        lines.append(f"\nGroup: {item.group_id}")
+    console.print(Panel(lines, expand=False))
+
+    if linked:
+        console.print(
+            "Linked items (same source line, D1): "
+            + ", ".join(f"{i.id} ({i.owner})" for i in linked),
+            markup=False,
+        )
+
+    sources = Table(title=f"Sources ({len(item.source_files)})", title_justify="left")
+    for column in ("Meeting", "File:Line", "Checked", "Line"):
+        sources.add_column(column, overflow="fold")
+    for source in item.source_files:
+        sources.add_row(
+            source.meeting_date.isoformat(),
+            f"{source.file}:{source.line}",
+            "x" if source.checked else "",
+            Text(source.raw_line),
+        )
+    console.print(sources)
+
+    if audit:
+        table = Table(title="Audit log", title_justify="left")
+        for column in ("When (UTC)", "Actor", "Action", "Status", "Detail"):
+            table.add_column(column, overflow="fold")
+        for entry in audit:
+            table.add_row(
+                entry.at.isoformat(),
+                entry.actor,
+                entry.action,
+                f"{entry.old_status or '-'} → {entry.new_status}",
+                Text(entry.detail or ""),
+            )
+        console.print(table)
+    else:
+        console.print("Audit log: no status changes yet.")

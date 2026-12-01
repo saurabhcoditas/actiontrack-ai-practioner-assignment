@@ -38,7 +38,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 - [x] **T20** `followup` command: preview, dry-run (no factory), confirm/--yes, ambiguous/unknown owner, no items, `--all`. Reqs: R27, R31, R32, R33, R41. Tests: `tests/test_cli_followup.py::test_dry_run_never_builds_client`, `::test_followup_creates_only_draft`, `::test_ambiguous_owner_errors_with_candidates`, `::test_declined_confirmation_creates_nothing`, `::test_all_skips_ambiguous`, `::test_forbidden_tool_exit_7`
 
 ## Enhancements
-- [ ] **T21** `show <id>` with sources, linked group items and audit history. Reqs: R34. Tests: `tests/test_cli_misc.py::test_show_full_detail`, `::test_show_unknown_exit_4`
+- [x] **T21** `show <id>` with sources, linked group items and audit history. Reqs: R34. Tests: `tests/test_cli_misc.py::test_show_full_detail`, `::test_show_unknown_exit_4`
 - [ ] **T22** `stats` (+ `--json`). Reqs: R36. Tests: `tests/test_cli_misc.py::test_stats_counts`
 - [ ] **T23** `export --format csv|json|md [--output]`. Reqs: R37. Tests: `tests/test_cli_misc.py::test_export_formats[...]`, `::test_export_bad_format_exit_2`
 - [ ] **T24** `--llm-assist`: protocol, fake, Anthropic implementation, substring validation, graceful unavailability. Reqs: R45. Tests: `tests/test_llm_assist.py::test_only_unparsed_lines_sent`, `::test_invented_owner_rejected`, `::test_invalid_payload_rejected`, `::test_unavailable_warns_and_continues`
