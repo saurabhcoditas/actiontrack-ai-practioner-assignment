@@ -52,7 +52,7 @@ Global options: `--db PATH` / `ACTIONTRACK_DB` (default `.actiontrack/actiontrac
 - **D4, no attendee list**: parse with a prominent warning (file + "no attendee list"). Match owners against the global roster only when exactly one person matches, otherwise `ambiguous`. The report lists the owners matched via other notes.
 
 ## Conventions
-- Python 3.11+, type hints everywhere, `mypy --strict` on `src/`.
+- Python 3.12 (pinned via `uv python pin 3.12`; `requires-python = ">=3.12"`), type hints everywhere, `mypy --strict` on `src/`.
 - Small pure functions. Pass dependencies (DB connection, today, MCP client) explicitly. No global or module-level mutable state.
 - Errors: domain exceptions in `models.py`, mapped to exit codes in `cli.py` (table in `specs/design.md`).
 - Tests mirror modules (`tests/test_<module>.py`). Fixtures are minimal copies of real notes in `tests/fixtures/notes/`.

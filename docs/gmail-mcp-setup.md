@@ -9,7 +9,8 @@ These steps go into the README in Phase 6.
 |---|---|
 | Server | [`ArtyMcLabin/Gmail-MCP-Server`](https://github.com/ArtyMcLabin/Gmail-MCP-Server), npm package **`@artymclabin/gmail-mcp`** |
 | Why | Actively maintained MIT fork of [`GongRzhe/Gmail-MCP-Server`](https://github.com/GongRzhe/Gmail-MCP-Server), which was **archived on 2026-03-03**. Local stdio server with a `draft_email` tool. |
-| Version | Pin **`1.2.4`** (latest on npm when checked on 2026-12-01; `npm view @artymclabin/gmail-mcp version`). Never run an unpinned `npx`. |
+| Version | Pin **`1.2.4`**: published 2026-11-01T18:06Z (30 days before the check on 2026-12-01, so older than the 14-day minimum). Integrity `sha512-ossivJ9X…kZqiwgRcg==`. Never run an unpinned `npx`. |
+| Verified | Tarball source inspected: `dist/tools.js` defines `draft_email` (scopes `gmail.modify`/`gmail.compose`); `dist/index.js` routes `draft_email` → `gmail.users.drafts.create` only, response `Email draft created successfully with ID: <id>`. `send_email`, `reply_all`, `send_draft` call `messages.send`/`drafts.send`. |
 | Transport | stdio (`npx -y @artymclabin/gmail-mcp@1.2.4`) |
 | Runtime | Node.js ≥ 18 (for `npx`) |
 
@@ -47,7 +48,7 @@ These steps go into the README in Phase 6.
    GMAIL_OAUTH_PATH=/Users/<you>/.gmail-mcp/gcp-oauth.keys.json
    GMAIL_CREDENTIALS_PATH=/Users/<you>/.gmail-mcp/credentials.json
    ```
-   `GMAIL_OAUTH_PATH` / `GMAIL_CREDENTIALS_PATH` are passed through to the server process. The defaults under `~/.gmail-mcp/` work without them.
+   `GMAIL_OAUTH_PATH` / `GMAIL_CREDENTIALS_PATH` are passed through to the server process (verified in `dist/index.js`). The defaults under `~/.gmail-mcp/` work without them. **Do not set `GMAIL_MCP_TOOL_PREFIX`:** it renames tools, which would break the exact-name allowlist. actiontrack strips it from the server environment.
 7. **Smoke test (no Gmail write):** `uv run actiontrack followup "Karan Joshi" --dry-run`, then a real run for one owner (confirmation prompt). Check Gmail → *Drafts*: the message must appear there and nowhere in *Sent*.
 
 ## Secrets hygiene

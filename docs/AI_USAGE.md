@@ -13,6 +13,17 @@ How Claude Code (Opus 5.5), Spec-Driven Development, `CLAUDE.md` and project ski
 | 6 | 2026-12-01 | 1 | `notes/` committed to git as read-only input (tests and graders need the same files) | User | Done (`e2ae97e`) |
 | 7 | 2026-12-01 | 1 | **Gmail Option A** (primary): the app is its own MCP client and launches a separate local Gmail MCP server with its own Google login, configured via `.env`. **Option B** (draft via Claude's session connector) is a documented fallback only; if used, it must be declared in README and this file | User | Chosen. Research: [`@artymclabin/gmail-mcp@1.2.4`](https://github.com/ArtyMcLabin/Gmail-MCP-Server) (maintained fork; upstream GongRzhe archived 2026-03-03). Allowlisted tool `draft_email`. Setup in `docs/gmail-mcp-setup.md` |
 | 8 | 2026-12-01 | 1 | **Send blocking:** `.claude/settings.json` denies every Gmail send, reply, forward (and forward-capable filter) tool for this project | User | Done (`550d900`). Takes effect immediately: the connector's send/reply/forward tools disappeared from the session |
+| 9 | 2026-12-01 | 2 | **P1:** `by <Weekday>` = first such weekday on or after the meeting date (same day if equal) | Claude | Approved |
+| 10 | 2026-12-01 | 2 | **P2:** `next week` / `end of next week` = Friday of the following Mon–Sun week; `by next Tuesday` on a Monday = Tuesday of the following week (10-05 → 10-13) | Claude | Approved. Both rules go in the README assumptions |
+| 11 | 2026-12-01 | 2 | **P3:** year-less dates roll to next year only if more than 90 days before the meeting; numeric dates with both parts ≤ 12 → unresolved | Claude | **Approved with clarification by user:** only *truly* ambiguous numeric dates (both ≤ 12 and different, e.g. 04/05) are unresolved. Unambiguous ones (15/03 → 15 March) resolve normally. Test both |
+| 12 | 2026-12-01 | 2 | **P4:** `on <date>` = due date (the task happens that day) | Claude | Approved |
+| 13 | 2026-12-01 | 2 | **P5:** 4th `owner_status = unknown` for names matching nobody | Claude | Approved. Documented in requirements.md as a justified extension of the brief's three statuses |
+| 14 | 2026-12-01 | 2 | **P6:** dedup scorer `rapidfuzz.fuzz.token_sort_ratio` ≥ 88 | Claude | Approved |
+| 15 | 2026-12-01 | 2 | **P7:** stack additions: `PyYAML`; `string.Template` instead of Jinja2; `anthropic` as optional extra `[llm]` | Claude | Approved |
+| 16 | 2026-12-01 | 2 | **P8:** a CLI status change is never overwritten by re-ingest; a later open line after `[x]` stays done + warning | Claude | Approved |
+| 17 | 2026-12-01 | 2 | **Python 3.12** pinned via uv (`requires-python = ">=3.12"`); the machine has 3.15.1, which is too new for some wheels | User | Done |
+| 18 | 2026-12-01 | 2 | **Gmail server verification:** `@artymclabin/gmail-mcp@1.2.4` exists, published 2026-11-01 (30 days, > 14), and `draft_email` is its draft tool (source inspected: `drafts.create` only) | User asked; Claude verified | Confirmed. No change to version or tool name. Added: strip `GMAIL_MCP_TOOL_PREFIX` from the server environment |
+| 19 | 2026-12-01 | 2→6 | **Autonomous mode:** the user asked Claude to run Phases 3–6 without gates, record every decision here and in the specs, and stop only if truly blocked | User | Phases 3–6 decisions below are Claude's own, logged for review |
 
 ## Findings worth recording
 - **No drafts-only OAuth scope exists.** `gmail.compose` permits sending too, so the never-send guarantee must live in our code (allowlist + guard + tests), not in Google's permissions. *(Phase 1 research)*
