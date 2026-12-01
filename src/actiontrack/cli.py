@@ -30,10 +30,12 @@ from actiontrack.gmail_mcp import (
     stdio_session_factory,
 )
 from actiontrack.ingest import IngestOptions, ingest_folder
+from actiontrack.llm_assist import LineInterpreter, LlmUnavailableError, make_anthropic_interpreter
 from actiontrack.models import (
     AbortedError,
     ActionTrackError,
     ConfigError,
+    Issue,
     OwnerStatus,
     Status,
     StrictModeError,
@@ -173,17 +175,40 @@ def ingest(
     dedup_threshold: Annotated[
         int | None, typer.Option(help="Fuzzy match threshold 1-100 (default 88).")
     ] = None,
+    llm_assist: Annotated[
+        bool,
+        typer.Option(
+            "--llm-assist", help="Send ONLY unparseable lines to Claude (needs actiontrack[llm])."
+        ),
+    ] = False,
     json_output: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
 ) -> None:
     """Parse every meeting note in FOLDER and store its action items."""
     settings = _options(ctx).settings(threshold=dedup_threshold)
+    interpreter: LineInterpreter | None = None
+    unavailable: str | None = None
+    if llm_assist:
+        try:
+            interpreter = make_anthropic_interpreter(settings.llm_model)
+        except LlmUnavailableError as exc:
+            unavailable = str(exc)
     options = IngestOptions(
         since=parse_iso_date(since, "--since date") if since else None,
         threshold=settings.dedup_threshold,
         directory=_directory(settings),
+        llm_assist=interpreter,
     )
     with Store.open(settings.db_path) as store:
         report = ingest_folder(folder, store, options, utc_now)
+    if unavailable:
+        report.warnings.insert(
+            0,
+            Issue(
+                file="(llm-assist)",
+                code="LLM_ASSIST_UNAVAILABLE",
+                message=f"--llm-assist skipped: {unavailable}; rules only",
+            ),
+        )
     if json_output:
         typer.echo(ingest_json(report))
     else:

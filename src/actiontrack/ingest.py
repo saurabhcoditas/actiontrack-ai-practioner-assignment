@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from pathlib import Path
 
@@ -18,6 +18,7 @@ from actiontrack.dedup import (
     owner_key,
     similarity,
 )
+from actiontrack.llm_assist import LineInterpreter, is_checked, validate_suggestions
 from actiontrack.models import (
     AuditEntry,
     CompletedBy,
@@ -49,7 +50,7 @@ class IngestOptions:
     since: date | None = None
     threshold: int = 88
     directory: tuple[Person, ...] = ()
-    llm_assist: object | None = None  # LineInterpreter (T24); None = rules only
+    llm_assist: LineInterpreter | None = None  # R45: None = rules only (default)
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,7 @@ class _Run:
     report: IngestReport
     records: dict[str, ItemRecord] = field(default_factory=dict)
     candidates: list[Candidate] = field(default_factory=list)
+    llm_failed: bool = False
 
     def warn(self, file: str, line: int | None, code: str, message: str) -> None:
         self.report.warnings.append(
@@ -162,6 +164,45 @@ def _occurrences(run: _Run, note: ParsedNote, roster: Roster) -> list[Occurrence
                 )
             )
     return result
+
+
+def _assist(run: _Run, note: ParsedNote) -> ParsedNote:
+    """R45: send ONLY unparsed lines to the optional interpreter; verify every suggestion."""
+    interpreter = run.options.llm_assist
+    if interpreter is None or run.llm_failed or not note.unparsed:
+        return note
+    file = note.meeting.file
+    try:
+        suggestions = interpreter.interpret(note.unparsed, note.meeting.date).items
+    except Exception as exc:
+        run.llm_failed = True
+        run.warn(file, None, "LLM_ASSIST_UNAVAILABLE", f"--llm-assist skipped ({exc}); rules only")
+        return note
+    accepted, rejected = validate_suggestions(note.unparsed, suggestions)
+    for line, reason in rejected:
+        run.warn(
+            file, line, "LLM_SUGGESTION_REJECTED", f"--llm-assist suggestion rejected: {reason}"
+        )
+    originals = dict(note.unparsed)
+    items = {item.line: item for item in note.items}
+    for s in accepted:
+        raw_line = originals[s.line]
+        task = f"{s.task} {s.due_phrase}" if s.due_phrase else s.task
+        items[s.line] = RawItem(
+            line=s.line,
+            raw_line=raw_line,
+            text=raw_line,
+            checked=is_checked(raw_line),
+            owner_raw=s.owner_raw,
+            task=task,
+        )
+        run.warn(
+            file,
+            s.line,
+            "LLM_ASSISTED",
+            "owner/task/due phrase proposed by --llm-assist, verified verbatim against the line",
+        )
+    return replace(note, items=tuple(items[line] for line in sorted(items)))
 
 
 def _audit_done(run: _Run, item: ItemRecord, occ: Occurrence, old: str | None) -> None:
@@ -332,7 +373,7 @@ def ingest_folder(folder: Path, store: Store, options: IngestOptions, clock: Clo
         )
     try:
         for note in sorted(notes, key=lambda n: (n.meeting.date, n.meeting.file)):
-            for occ in _occurrences(run, note, roster):
+            for occ in _occurrences(run, _assist(run, note), roster):
                 _apply(run, occ)
             store.upsert_meeting(note.meeting)
         store.upsert_people(sorted({a for n in notes for a in n.meeting.attendees}))
