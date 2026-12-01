@@ -203,3 +203,114 @@ def resolve_expression(expr: str, meeting: date) -> Resolution:
     if _VAGUE.match(text):
         return _unresolved("UNRESOLVED_DUE", f"{expr!r} is too vague to resolve to a date")
     return _unresolved("UNRESOLVED_DUE", f"cannot resolve {expr!r}")
+
+
+# --------------------------------------------------------------------------- extraction (T9)
+
+_EXPR = "|".join(
+    [
+        r"\d{4}-\d{2}-\d{2}",
+        r"\d{1,2}/\d{1,2}(?:/\d{2,4})?",
+        rf"(?:{WEEKDAY_RE},?\s+)?\d{{1,2}}{ORDINAL_RE}\s+{MONTH_RE}(?:,?\s+\d{{4}})?",
+        rf"(?:{WEEKDAY_RE},?\s+)?{MONTH_RE}\s+\d{{1,2}}{ORDINAL_RE}(?:,?\s+\d{{4}})?",
+        r"(?:the\s+)?end\s+of\s+(?:the\s+)?(?:next\s+)?(?:week|month)",
+        r"(?:the\s+)?end\s+of\s+q[1-4]",
+        r"next\s+week",
+        r"next\s+sprint",
+        rf"(?:next\s+)?{WEEKDAY_RE}",
+        r"eod\s+tomorrow",
+        r"eod",
+        r"eow",
+        r"eom",
+        r"tomorrow",
+        r"today",
+        r"asap",
+        r"soon",
+        rf"(?:mid|early|late)-?\s*{MONTH_RE}",
+        r"q[1-4]",
+        MONTH_RE,
+    ]
+)
+_FIND = re.compile(
+    rf"\b(?:(?P<marker>by|due|on|before|from|for)\s+)?(?P<expr>{_EXPR})(?![\w%/-])",
+    re.IGNORECASE,
+)
+_STANDALONE = frozenset({"eod tomorrow", "eod", "eow", "tomorrow", "today", "asap"})
+_BEFORE_EVENT = re.compile(r"\bbefore\s+(?P<event>(?:the\s+)?[a-z][\w' -]*?)\s*$", re.IGNORECASE)
+_START_OR_EVENT = frozenset({"from", "for"})
+_TRAILING_JUNK = re.compile(r"(?:[\s,;:—–-]+|\s+(?:results|deadline))+$", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class DueResult:
+    due_raw: str | None
+    due_date: date | None
+    due_status: DueStatus
+    task: str
+    warnings: tuple[tuple[str, str], ...] = ()
+
+
+def _clean_task(text: str) -> str:
+    collapsed = " ".join(text.split())
+    return _TRAILING_JUNK.sub("", collapsed).strip()
+
+
+def _strip_span(text: str, start: int, end: int) -> str:
+    return _clean_task(text[:start] + " " + text[end:])
+
+
+def extract_due(text: str, meeting: date, *, allow_bare: bool = False) -> DueResult:
+    """Find the LAST due phrase in `text`, resolve it against M, strip it from the task."""
+    chosen: re.Match[str] | None = None
+    for match in _FIND.finditer(text):
+        marker = match["marker"]
+        expr = " ".join(match["expr"].lower().split())
+        if marker or allow_bare or expr in _STANDALONE:
+            chosen = match
+    if chosen is None:
+        before = _BEFORE_EVENT.search(text)
+        if before:
+            raw = before.group(0).strip()
+            return DueResult(
+                due_raw=raw,
+                due_date=None,
+                due_status=DueStatus.UNRESOLVED,
+                task=_strip_span(text, before.start(), before.end()),
+                warnings=(("EVENT_RELATIVE_DUE", f"{raw!r} depends on an event, not a date"),),
+            )
+        if allow_bare and text.strip():
+            raw = text.strip()
+            return DueResult(
+                raw,
+                None,
+                DueStatus.UNRESOLVED,
+                "",
+                (("UNRESOLVED_DUE", f"cannot resolve {raw!r}"),),
+            )
+        return DueResult(None, None, DueStatus.NONE, _clean_task(text))
+
+    raw = " ".join(chosen.group(0).split())
+    task = _strip_span(text, chosen.start(), chosen.end())
+    marker = (chosen["marker"] or "").lower()
+    if marker in _START_OR_EVENT:
+        return DueResult(
+            due_raw=raw,
+            due_date=None,
+            due_status=DueStatus.UNRESOLVED,
+            task=task,
+            warnings=(
+                (
+                    "START_OR_EVENT_DATE",
+                    f"{raw!r} is a start or event date, not a deadline; no due date set (D2)",
+                ),
+            ),
+        )
+    resolution = resolve_expression(chosen["expr"], meeting)
+    warnings: list[tuple[str, str]] = []
+    if resolution.warning:
+        warnings.append(resolution.warning)
+    if resolution.due_date is not None and resolution.due_date < meeting:
+        warnings.append(
+            ("DUE_BEFORE_MEETING", f"due {resolution.due_date} is before the meeting {meeting}")
+        )
+    return DueResult(raw, resolution.due_date, resolution.status, task, tuple(warnings))
