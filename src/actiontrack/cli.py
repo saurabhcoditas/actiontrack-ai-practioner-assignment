@@ -14,14 +14,35 @@ import typer
 
 from actiontrack import __version__
 from actiontrack.config import Settings, load_settings, parse_iso_date, utc_now
+from actiontrack.email_drafts import (
+    DEFAULT_TEMPLATE,
+    EmailDraft,
+    load_template,
+    render_draft,
+    select_items,
+)
+from actiontrack.gmail_mcp import (
+    SessionFactory,
+    create_drafts,
+    ensure_allowed,
+    stdio_session_factory,
+)
 from actiontrack.ingest import IngestOptions, ingest_folder
-from actiontrack.models import ActionTrackError, StrictModeError
-from actiontrack.people import Person, Roster, build_roster, load_people_yaml
+from actiontrack.models import (
+    AbortedError,
+    ActionTrackError,
+    ConfigError,
+    OwnerStatus,
+    Status,
+    StrictModeError,
+)
+from actiontrack.people import Person, Roster, build_roster, load_people_yaml, resolve_query
 from actiontrack.queries import (
     StatusFilter,
     filter_items,
     owner_filter,
     possibly_theirs,
+    select_open_resolved,
     sort_items,
 )
 from actiontrack.report import (
@@ -29,6 +50,7 @@ from actiontrack.report import (
     items_json,
     make_console,
     make_error_console,
+    render_draft_preview,
     render_ingest,
     render_items,
 )
@@ -50,6 +72,8 @@ class GlobalOptions:
     db: str | None = None
     today: str | None = None
     people: str | None = None
+    # Injected so tests can use a fake MCP session; production = local Gmail MCP over stdio.
+    session_factory: Callable[[Settings], SessionFactory] = stdio_session_factory
 
     def settings(self, threshold: int | None = None) -> Settings:
         return load_settings(db=self.db, today=self.today, people=self.people, threshold=threshold)
@@ -120,7 +144,10 @@ def root(
     ] = False,
 ) -> None:
     """actiontrack: meeting-note action items → tracked items → Gmail drafts (never sent)."""
-    ctx.obj = GlobalOptions(db=db, today=today, people=people)
+    if isinstance(ctx.obj, GlobalOptions):
+        ctx.obj.db, ctx.obj.today, ctx.obj.people = db, today, people
+    else:
+        ctx.obj = GlobalOptions(db=db, today=today, people=people)
 
 
 # --------------------------------------------------------------------------- ingest
@@ -158,14 +185,6 @@ def ingest(
             f"--strict: {len(report.malformed)} malformed file(s) skipped "
             f"({', '.join(i.file for i in report.malformed)})."
         )
-
-
-# --------------------------------------------------------------------------- placeholders
-
-
-def _not_yet() -> None:
-    typer.echo("not implemented yet", err=True)
-    raise typer.Exit(2)
 
 
 def _roster(store: Store, settings: Settings) -> Roster:
@@ -246,10 +265,92 @@ def reopen(
         console.print(f"{item.id} is already open; nothing changed.")
 
 
+# --------------------------------------------------------------------------- followup
+
+
+def _confirm(question: str, assume_yes: bool) -> bool:
+    if assume_yes:
+        return True
+    try:
+        return typer.confirm(question, default=False)
+    except typer.Abort:  # EOF / non-interactive without --yes
+        return False
+
+
 @app.command()
-def followup() -> None:
-    """Draft a follow-up email (Gmail draft, never sent)."""
-    _not_yet()
+@handle_errors
+def followup(
+    ctx: typer.Context,
+    owner: Annotated[
+        str | None, typer.Argument(help="Full name, 'Priya N.', alias or email.")
+    ] = None,
+    all_owners: Annotated[
+        bool, typer.Option("--all", help="One draft per resolved owner with open items.")
+    ] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Print the draft(s); never contact Gmail.")
+    ] = False,
+    yes: Annotated[bool, typer.Option("--yes", "-y", help="Do not ask for confirmation.")] = False,
+    template: Annotated[
+        Path | None, typer.Option(help="Custom template (Subject line, blank line, body).")
+    ] = None,
+) -> None:
+    """Draft follow-up email(s) as Gmail DRAFTS for human review. Never sends."""
+    options = _options(ctx)
+    settings = options.settings()
+    ensure_allowed(settings.gmail_draft_tool)  # exit 7 before anything else (R30)
+    if all_owners == bool(owner):
+        raise ConfigError("Give exactly one of OWNER or --all.")
+    text = load_template(template) if template else DEFAULT_TEMPLATE
+    console = make_console()
+
+    with Store.open(settings.db_path) as store:
+        items = [r.to_item() for r in store.load_items()]
+        roster = _roster(store, settings)
+
+    drafts: list[EmailDraft] = []
+    if owner:
+        person = resolve_query(owner, roster)
+        mine = select_items(items, person.name)
+        if not mine:
+            console.print(f"No open items for {person.name}; nothing drafted.")
+            return
+        drafts.append(render_draft(person, mine, settings.today, text))
+    else:
+        names = sorted({i.owner for i in select_open_resolved(items)})
+        for name in names:
+            person = roster.get(name) or Person(name)
+            drafts.append(render_draft(person, select_items(items, name), settings.today, text))
+        skipped = [
+            i
+            for i in items
+            if i.status is Status.OPEN and i.owner_status is not OwnerStatus.RESOLVED
+        ]
+        if skipped:
+            console.print(
+                f"Skipped {len(skipped)} open item(s) without a single resolved owner "
+                f"(ambiguous/unknown/unassigned): {', '.join(i.id for i in skipped)}"
+            )
+        if not drafts:
+            console.print("No resolved owners with open items; nothing drafted.")
+            return
+
+    for draft in drafts:
+        render_draft_preview(draft, console)
+    if dry_run:
+        console.print(f"Dry run: {len(drafts)} draft(s) shown; Gmail was not contacted.")
+        return
+
+    approved = [d for d in drafts if _confirm(f"Create Gmail draft for {d.owner}?", yes)]
+    if not approved:
+        raise AbortedError("No draft created.")
+    results = create_drafts(approved, options.session_factory(settings), settings.gmail_draft_tool)
+    for result in results:
+        draft_id = result.draft_id or "unknown id"
+        console.print(
+            f"Draft created for {result.owner} ({draft_id}). "
+            "Not sent; review and send it yourself from Gmail → Drafts."
+        )
 
 
 def main() -> None:

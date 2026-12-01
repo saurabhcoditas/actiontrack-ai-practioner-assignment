@@ -8,9 +8,12 @@ from datetime import date
 from typing import Any
 
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
+from rich.text import Text
 
+from actiontrack.email_drafts import EmailDraft
 from actiontrack.models import ActionItem, IngestReport, OwnerStatus
 
 
@@ -126,8 +129,8 @@ def render_items(
         style = "red" if label == "OVERDUE" else ("green" if label == "done" else "")
         table.add_row(
             item.id,
-            owner_label(item),
-            item.task,
+            escape(owner_label(item)),
+            escape(item.task),
             due_label(item),
             f"[{style}]{label}[/{style}]" if style else label,
             str(len(item.source_files)),
@@ -136,3 +139,20 @@ def render_items(
     console.print(f"{len(items)} item(s) · today = {today.isoformat()}")
     if note:
         console.print(note)
+
+
+# --------------------------------------------------------------------------- drafts (R27, R31)
+
+
+def render_draft_preview(draft: EmailDraft, console: Console) -> None:
+    header = Text()
+    header.append(f"To: {', '.join(draft.to) or '(empty: no email known)'}\n")
+    header.append(f"Subject: {draft.subject}\n\n")
+    header.append(draft.body)
+    console.print(
+        Panel(
+            header, title=f"Draft for {draft.owner} (not sent)", border_style="cyan", expand=False
+        )
+    )
+    for warning in draft.warnings:
+        console.print(Text(f"⚠ {warning}", style="yellow"))

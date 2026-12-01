@@ -87,3 +87,7 @@ def possibly_theirs(items: Iterable[ActionItem], name: str) -> list[ActionItem]:
     return [
         i for i in items if i.owner_status is OwnerStatus.AMBIGUOUS and name in i.owner_candidates
     ]
+
+
+def select_open_resolved(items: Iterable[ActionItem]) -> list[ActionItem]:
+    return [i for i in items if i.status is Status.OPEN and i.owner_status is OwnerStatus.RESOLVED]

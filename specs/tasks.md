@@ -35,7 +35,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 ## Follow-up
 - [x] **T18** Email rendering: selection, order, overdue highlight, recipient, custom template. Reqs: R27, R28, R29, R42, R43. Tests: `tests/test_email_drafts.py::test_order_overdue_first`, `::test_overdue_marker`, `::test_no_email_empty_to`, `::test_custom_template`, `::test_bad_template_placeholder`
 - [x] **T19** Gmail MCP client: allowlist, send guard, list_tools check, stdio factory, result parsing. Reqs: R30, R46. Tests: `tests/test_gmail_mcp.py::test_guard_rejects_send_tools[...]`, `::test_config_cannot_allowlist_send`, `::test_create_draft_calls_only_draft_tool`, `::test_missing_draft_tool_error`, `::test_server_error_raises`
-- [ ] **T20** `followup` command: preview, dry-run (no factory), confirm/--yes, ambiguous/unknown owner, no items, `--all`. Reqs: R27, R31, R32, R33, R41. Tests: `tests/test_cli_followup.py::test_dry_run_never_builds_client`, `::test_followup_creates_only_draft`, `::test_ambiguous_owner_errors_with_candidates`, `::test_declined_confirmation_creates_nothing`, `::test_all_skips_ambiguous`, `::test_forbidden_tool_exit_7`
+- [x] **T20** `followup` command: preview, dry-run (no factory), confirm/--yes, ambiguous/unknown owner, no items, `--all`. Reqs: R27, R31, R32, R33, R41. Tests: `tests/test_cli_followup.py::test_dry_run_never_builds_client`, `::test_followup_creates_only_draft`, `::test_ambiguous_owner_errors_with_candidates`, `::test_declined_confirmation_creates_nothing`, `::test_all_skips_ambiguous`, `::test_forbidden_tool_exit_7`
 
 ## Enhancements
 - [ ] **T21** `show <id>` with sources, linked group items and audit history. Reqs: R34. Tests: `tests/test_cli_misc.py::test_show_full_detail`, `::test_show_unknown_exit_4`
