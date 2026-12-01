@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 from collections.abc import Sequence
 from datetime import date
@@ -280,3 +282,75 @@ def render_stats(stats: dict[str, Any], console: Console) -> None:
                 f"first seen {oldest['first_seen']}, {oldest['age_days']} days ago"
             )
         )
+
+
+# --------------------------------------------------------------------------- export (R37)
+
+CSV_FIELDS = (
+    "id",
+    "owner",
+    "owner_status",
+    "owner_candidates",
+    "owner_email",
+    "owner_raw",
+    "task",
+    "due_date",
+    "due_raw",
+    "due_status",
+    "status",
+    "overdue",
+    "first_seen",
+    "last_seen",
+    "completed_at",
+    "completed_by",
+    "group_id",
+    "sources",
+)
+
+
+def _sources(item: ActionItem) -> str:
+    return "; ".join(f"{s.file}:{s.line}" for s in item.source_files)
+
+
+def export_csv(items: Sequence[ActionItem], today: date) -> str:
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=CSV_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    for item in items:
+        writer.writerow(
+            {
+                "id": item.id,
+                "owner": item.owner,
+                "owner_status": item.owner_status.value,
+                "owner_candidates": " | ".join(item.owner_candidates),
+                "owner_email": item.owner_email or "",
+                "owner_raw": item.owner_raw or "",
+                "task": item.task,
+                "due_date": item.due_date.isoformat() if item.due_date else "",
+                "due_raw": item.due_raw or "",
+                "due_status": item.due_status.value,
+                "status": item.status.value,
+                "overdue": "true" if item.is_overdue(today) else "false",
+                "first_seen": item.first_seen.isoformat(),
+                "last_seen": item.last_seen.isoformat(),
+                "completed_at": item.completed_at.isoformat() if item.completed_at else "",
+                "completed_by": item.completed_by.value if item.completed_by else "",
+                "group_id": item.group_id or "",
+                "sources": _sources(item),
+            }
+        )
+    return buffer.getvalue()
+
+
+def _md(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ")
+
+
+def export_markdown(items: Sequence[ActionItem], today: date) -> str:
+    lines = ["| ID | Owner | Task | Due | Status | Sources |", "|---|---|---|---|---|---|"]
+    for item in items:
+        lines.append(
+            f"| {item.id} | {_md(owner_label(item))} | {_md(item.task)} | {_md(due_label(item))} "
+            f"| {status_label(item, today)} | {_md(_sources(item))} |"
+        )
+    return "\n".join(lines) + "\n"

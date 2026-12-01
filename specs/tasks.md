@@ -40,7 +40,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 ## Enhancements
 - [x] **T21** `show <id>` with sources, linked group items and audit history. Reqs: R34. Tests: `tests/test_cli_misc.py::test_show_full_detail`, `::test_show_unknown_exit_4`
 - [x] **T22** `stats` (+ `--json`). Reqs: R36. Tests: `tests/test_cli_misc.py::test_stats_counts`
-- [ ] **T23** `export --format csv|json|md [--output]`. Reqs: R37. Tests: `tests/test_cli_misc.py::test_export_formats[...]`, `::test_export_bad_format_exit_2`
+- [x] **T23** `export --format csv|json|md [--output]`. Reqs: R37. Tests: `tests/test_cli_misc.py::test_export_formats[...]`, `::test_export_bad_format_exit_2`
 - [ ] **T24** `--llm-assist`: protocol, fake, Anthropic implementation, substring validation, graceful unavailability. Reqs: R45. Tests: `tests/test_llm_assist.py::test_only_unparsed_lines_sent`, `::test_invented_owner_rejected`, `::test_invalid_payload_rejected`, `::test_unavailable_warns_and_continues`
 
 ## Verification and docs

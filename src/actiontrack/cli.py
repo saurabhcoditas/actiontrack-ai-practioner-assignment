@@ -8,6 +8,7 @@ import json
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
@@ -48,6 +49,8 @@ from actiontrack.queries import (
     sort_items,
 )
 from actiontrack.report import (
+    export_csv,
+    export_markdown,
     ingest_json,
     items_json,
     make_console,
@@ -309,6 +312,42 @@ def stats(
         typer.echo(json.dumps(data, indent=2, ensure_ascii=False))
     else:
         render_stats(data, make_console())
+
+
+class ExportFormat(StrEnum):
+    CSV = "csv"
+    JSON = "json"
+    MD = "md"
+
+
+@app.command()
+@handle_errors
+def export(
+    ctx: typer.Context,
+    fmt: Annotated[
+        ExportFormat, typer.Option("--format", help="csv | json | md")
+    ] = ExportFormat.CSV,
+    output: Annotated[Path | None, typer.Option(help="Write to FILE instead of stdout.")] = None,
+) -> None:
+    """Export all items (with computed overdue) as CSV, JSON or Markdown."""
+    settings = _options(ctx).settings()
+    with Store.open(settings.db_path) as store:
+        items = [r.to_item() for r in store.load_items()]
+    renderers = {
+        ExportFormat.CSV: export_csv,
+        ExportFormat.JSON: lambda i, d: items_json(i, d) + "\n",
+        ExportFormat.MD: export_markdown,
+    }
+    text = renderers[fmt](items, settings.today)
+    if output is None:
+        typer.echo(text, nl=False)
+        return
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(text, encoding="utf-8")
+    except OSError as exc:
+        raise ConfigError(f"Cannot write {output}: {exc.strerror or exc}") from exc
+    make_console().print(f"Exported {len(items)} item(s) to {output} ({fmt.value}).")
 
 
 # --------------------------------------------------------------------------- followup

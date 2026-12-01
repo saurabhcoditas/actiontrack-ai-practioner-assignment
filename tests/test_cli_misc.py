@@ -75,3 +75,49 @@ def test_stats_empty(run: RunCli) -> None:
     data = json.loads(run("stats", "--json").output)
     assert data["total"] == 0
     assert data["oldest_open"] is None
+
+
+# --------------------------------------------------------------------------- T23 export
+
+
+@pytest.mark.parametrize("fmt", ["csv", "json", "md"])
+def test_export_formats(ingested: RunCli, tmp_path: Path, fmt: str) -> None:
+    out = tmp_path / f"items.{fmt}"
+    result = ingested("export", "--format", fmt, "--output", str(out))
+    assert result.exit_code == 0, result.output
+    assert "Exported 8 item(s)" in result.output
+    text = out.read_text(encoding="utf-8")
+    if fmt == "json":
+        data = json.loads(text)
+        assert [i["id"] for i in data][:2] == ["AT-0001", "AT-0002"]
+        assert data[2]["overdue"] is True
+    elif fmt == "csv":
+        import csv
+
+        rows = list(csv.DictReader(text.splitlines()))
+        assert len(rows) == 8
+        quote = rows[0]
+        assert quote["id"] == "AT-0001"
+        assert quote["status"] == "done"
+        assert quote["sources"].count(";") == 2
+        assert rows[2]["overdue"] == "true"
+    else:
+        assert text.startswith("| ID | Owner | Task | Due | Status | Sources |")
+        assert "| AT-0003 | Anita Desai | share first wireframes | 2026-09-03 | OVERDUE |" in text
+
+
+def test_export_to_stdout_and_pipe_escaping(run: RunCli, tmp_path: Path) -> None:
+    folder = tmp_path / "n"
+    folder.mkdir()
+    (folder / "a.md").write_text(
+        "# Meeting: A\nDate: 2026-09-01\nAttendees: Sam Okafor\n\n- [ ] Sam to check a|b split\n",
+        encoding="utf-8",
+    )
+    run("ingest", str(folder))
+    result = run("export", "--format", "md")
+    assert result.exit_code == 0
+    assert "check a\\|b split" in result.output
+
+
+def test_export_bad_format_exit_2(ingested: RunCli) -> None:
+    assert ingested("export", "--format", "xml").exit_code == 2
