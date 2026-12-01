@@ -3,7 +3,7 @@
 Real output captured by running the commands below against the real `notes/` folder.
 Environment: `ACTIONTRACK_DB=.actiontrack/sample-run.db`, `ACTIONTRACK_TODAY=2026-10-15` (frozen today, so overdue is meaningful;
 the real date of the run was 2026-12-01). `people.example.yaml` holds **placeholder** example.com addresses (the notes contain no emails).
-Generated on 2026-12-01T12:22Z from commit `c4f9e06`.
+Generated on 2026-12-01T12:33Z from commit `e2013f1`.
 
 ## 1. Ingest
 ### Ingest the real folder
@@ -12,7 +12,7 @@ Generated on 2026-12-01T12:22Z from commit `c4f9e06`.
 $ uv run actiontrack ingest notes/
 Ingest report for notes
 Files: 36 scanned · 31 parsed · 5 skipped · 0 filtered by --since
-Items: 93 new · 23 merged · 20 updated · 0 unchanged (72 ms)
+Items: 93 new · 23 merged · 20 updated · 0 unchanged (43 ms)
 Skipped files                                                                                                                                         
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ File                         ┃ Code                ┃ Reason                                        ┃ Hint                                          ┃
@@ -58,7 +58,7 @@ Warnings (13)
 $ uv run actiontrack ingest notes/
 Ingest report for notes
 Files: 36 scanned · 31 parsed · 5 skipped · 0 filtered by --since
-Items: 0 new · 0 merged · 0 updated · 116 unchanged (34 ms)
+Items: 0 new · 0 merged · 0 updated · 116 unchanged (30 ms)
 Skipped files                                                                                                                                         
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ File                         ┃ Code                ┃ Reason                                        ┃ Hint                                          ┃
@@ -104,7 +104,7 @@ Warnings (13)
 $ uv run actiontrack ingest --strict notes/
 Ingest report for notes
 Files: 36 scanned · 31 parsed · 5 skipped · 0 filtered by --since
-Items: 0 new · 0 merged · 0 updated · 116 unchanged (33 ms)
+Items: 0 new · 0 merged · 0 updated · 116 unchanged (46 ms)
 Skipped files                                                                                                                                         
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ File                         ┃ Code                ┃ Reason                                        ┃ Hint                                          ┃
@@ -709,7 +709,7 @@ Audit log
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┓
 ┃ When (UTC)                ┃ Actor ┃ Action ┃ Status      ┃ Detail           ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━┩
-│ 2026-12-01T12:22:49+00:00 │ cli   │ done   │ open → done │ actiontrack done │
+│ 2026-12-01T12:33:40+00:00 │ cli   │ done   │ open → done │ actiontrack done │
 └───────────────────────────┴───────┴────────┴─────────────┴──────────────────┘
 [exit code: 0]
 ```
@@ -745,7 +745,7 @@ Audit log
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ When (UTC)                ┃ Actor ┃ Action ┃ Status      ┃ Detail                                         ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ 2026-12-01T12:22:36+00:00 │ note  │ done   │ open → done │ checked in 2026-09-15-quote-portal-weekly.md:9 │
+│ 2026-12-01T12:33:29+00:00 │ note  │ done   │ open → done │ checked in 2026-09-15-quote-portal-weekly.md:9 │
 └───────────────────────────┴───────┴────────┴─────────────┴────────────────────────────────────────────────┘
 [exit code: 0]
 ```
@@ -1003,4 +1003,121 @@ $ uv run actiontrack followup Sam Okafor
 │                                                                                                                                │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ⚠ NO_RECIPIENT_EMAIL: no email for Sam Okafor (add it to people.yaml); the draft will have an empty To.
-Create Gmail draft for Sam Okafor? [y/N]: 
+Error: No draft created (not an interactive terminal: pass --yes).
+[exit code: 1]
+```
+
+### Safety guard: a send tool configured as the draft tool → exit 7 before any contact
+
+```console
+$ env ACTIONTRACK_GMAIL_DRAFT_TOOL=send_email uv run actiontrack followup Sam Okafor --yes
+Error: Refusing to call Gmail tool 'send_email': actiontrack only creates drafts, never sends.
+[exit code: 7]
+```
+
+### followup --all --dry-run (summary lines only)
+
+```console
+$ bash -c uv run actiontrack --people people.example.yaml followup --all --dry-run | grep -E 'Skipped|Draft for|Dry run'
+Skipped 11 open item(s) without a single resolved owner (ambiguous/unknown/unassigned): AT-0018, AT-0027, AT-0033, AT-0034, AT-0040, AT-0055, AT-0056,
+╭─────────────────────────────────────────── Draft for Anita Desai (not sent) ────────────────────────────────────────────╮
+╭───────────────────────────────────────────── Draft for Karan Joshi (not sent) ──────────────────────────────────────────────╮
+╭─────────────────────────────────────────────────── Draft for Lena Fischer (not sent) ────────────────────────────────────────────────────╮
+╭─────────────────────────────────────── Draft for Meera Iyer (not sent) ────────────────────────────────────────╮
+╭────────────────────────────────────────── Draft for Priya Nair (not sent) ───────────────────────────────────────────╮
+╭─────────────────────────────────────────────────── Draft for Priya Shah (not sent) ────────────────────────────────────────────────────╮
+╭────────────────────────────────────── Draft for Rahul Mehta (not sent) ───────────────────────────────────────╮
+╭───────────────────────────────────────────── Draft for Rahul Verma (not sent) ──────────────────────────────────────────────╮
+╭─────────────────────────────────────────────── Draft for Sam Okafor (not sent) ────────────────────────────────────────────────╮
+Dry run: 9 draft(s) shown; Gmail was not contacted.
+[exit code: 0]
+```
+
+## 6. Real followup against Gmail MCP
+
+**Pending the user's Google login.** `~/.gmail-mcp/credentials.json` does not exist on this machine, so the local Gmail MCP
+server (Option A, `@artymclabin/gmail-mcp@1.2.4`) is not authorised. Option B (the Claude session connector) was deliberately **not**
+used. Run the one-time login at the top of `docs/gmail-mcp-setup.md`, then:
+
+```console
+$ uv run actiontrack --people people.yaml followup "Meera Iyer"
+```
+
+and confirm the message appears in Gmail → Drafts (and not in Sent).
+
+### What happens today without the login (server not authorised → exit 5, nothing sent)
+
+```console
+$ env GMAIL_OAUTH_PATH=/Users/coditas/.gmail-mcp/gcp-oauth.keys.json GMAIL_CREDENTIALS_PATH=/Users/coditas/.gmail-mcp/credentials.json uv run actiontrack followup Sam Okafor --yes
+╭─────────────────────────────────────────────── Draft for Sam Okafor (not sent) ────────────────────────────────────────────────╮
+│ To: (empty: no email known)                                                                                                    │
+│ Subject: Follow-up: 12 open action item(s) from our meetings                                                                   │
+│                                                                                                                                │
+│ Hi Sam,                                                                                                                        │
+│                                                                                                                                │
+│ Here is a summary of your open action items from recent meetings.                                                              │
+│                                                                                                                                │
+│ Overdue (4):                                                                                                                   │
+│ - [AT-0028] Run the dry-run migration on staging (due 2026-09-22) [OVERDUE, 23 days] from 2026-09-17-billing-migration-sync.md │
+│ - [AT-0035] Write the postmortem (due 2026-09-22) [OVERDUE, 23 days] from 2026-09-21-incident-review.md                        │
+│ - [AT-0065] Cut cloud costs by 10% — proposal (due 2026-10-09) [OVERDUE, 6 days] from 2026-10-02-finance-sync.md               │
+│ - [AT-0077] Confirm rollback plan (due 2026-10-09) [OVERDUE, 6 days] from 2026-10-08-billing-go-no-go.md                       │
+│                                                                                                                                │
+│ Coming up (2):                                                                                                                 │
+│ - [AT-0078] Enable MFA on all admin accounts (due 2026-10-16) from 2026-10-09-security-review.md                               │
+│ - [AT-0085] Decommission the old billing DB (due 2026-10-30) from 2026-10-12-billing-post-cutover.md                           │
+│                                                                                                                                │
+│ No due date (6):                                                                                                               │
+│ - [AT-0006] Share the VPN guide from 2026-09-02-standup.md                                                                     │
+│ - [AT-0010] Snapshot the production DB (due phrase: before cutover) from 2026-09-03-billing-migration-sync.md                  │
+│ - [AT-0041] Rotate the staging credentials from 2026-09-23-standup.md                                                          │
+│ - [AT-0049] Schedule cutover (due phrase: for Saturday 10 Oct) from 2026-09-29-billing-cutover-planning.md                     │
+│ - [AT-0054] Propose the on-call rotation (due phrase: by mid-October) from 2026-09-30-q4-offsite.md                            │
+│ - [AT-0072] Set up uptime monitoring from 2026-10-06-quote-portal-weekly.md                                                    │
+│                                                                                                                                │
+│ Please reply with any updates, or let me know if something should be reassigned or closed.                                     │
+│                                                                                                                                │
+│ Thanks!                                                                                                                        │
+│                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+⚠ NO_RECIPIENT_EMAIL: no email for Sam Okafor (add it to people.yaml); the draft will have an empty To.
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+Error: OAuth keys file not found. Please place gcp-oauth.keys.json in current directory or /Users/coditas/.gmail-mcp
+Error: Gmail MCP server could not be used: Connection closed. See docs/gmail-mcp-setup.md (is it installed and authorised?).
+[exit code: 5]
+```
+
+## 7. Quality gates
+
+```console
+$ uv run pytest --cov=actiontrack --cov-report=term-missing
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+Name                              Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------
+src/actiontrack/__init__.py           1      0      0      0   100%
+src/actiontrack/cli.py              230     10     56      4    95%   103, 111, 120-121, 258, 376-377, 444->449, 450-451, 476
+src/actiontrack/config.py            90      2     18      1    97%   41, 79
+src/actiontrack/dates.py            181      5     72      2    97%   103-104, 205, 282-283
+src/actiontrack/dedup.py             49      0     14      0   100%
+src/actiontrack/email_drafts.py      69      0     14      1    99%   75->78
+src/actiontrack/gmail_mcp.py         98      6     14      3    92%   129-130, 161, 164, 167, 176
+src/actiontrack/ingest.py           210      6     62      2    97%   298, 308-309, 381-383
+src/actiontrack/llm_assist.py        70      8     16      2    88%   88-89, 124, 129-133
+src/actiontrack/models.py           122      0      0      0   100%
+src/actiontrack/parser.py           291     10    116     11    94%   71-72, 132->134, 139, 147->146, 173, 176->178, 180, 183-184, 185->187, 211-212, 351, 398->412
+src/actiontrack/people.py           166      3     52      3    97%   77, 94, 142->140, 194
+src/actiontrack/queries.py           67      0     20      0   100%
+src/actiontrack/report.py           175     11     72     14    90%   57->60, 84, 86, 88, 96, 120-121, 143, 190->192, 194, 196, 199->201, 205-206, 260->274, 278->exit
+src/actiontrack/store.py            141      3     18      0    98%   100-101, 138
+-----------------------------------------------------------------------------
+TOTAL                              1960     64    544     43    96%
+325 passed in 10.30s
+
+$ uv run ruff check . && uv run ruff format --check .
+All checks passed!
+39 files already formatted
+
+$ uv run mypy src
+Success: no issues found in 15 source files
+```

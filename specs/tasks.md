@@ -45,5 +45,5 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 
 ## Verification and docs
 - [x] **T25** End-to-end on the real `notes/` folder (expected skips, counts, ambiguity, idempotency) + perf < 2 s + golden list output. Reqs: N1–N4, R18–R20. Tests: `tests/test_e2e.py::test_real_notes_ingest`, `::test_real_notes_idempotent`, `::test_ingest_under_two_seconds`, `::test_golden_list`
-- [ ] **T26** Phase 5 run → `docs/sample-run.md`, traceability table, gap fixes. Reqs: all
+- [x] **T26** Phase 5 run → `docs/sample-run.md`, traceability table, gap fixes. Reqs: all
 - [ ] **T27** README, CHANGELOG, AI_USAGE (complete), GitHub Actions CI (ruff, mypy, pytest). Reqs: N7, N9
