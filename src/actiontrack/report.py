@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Sequence
+from datetime import date
+from typing import Any
+
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from actiontrack.models import IngestReport
+from actiontrack.models import ActionItem, IngestReport, OwnerStatus
 
 
 def make_console() -> Console:
@@ -64,3 +69,70 @@ def render_ingest(report: IngestReport, console: Console) -> None:
 
 def ingest_json(report: IngestReport) -> str:
     return report.model_dump_json(indent=2)
+
+
+# --------------------------------------------------------------------------- items (R23, R38)
+
+
+def owner_label(item: ActionItem) -> str:
+    if item.owner_status is OwnerStatus.AMBIGUOUS:
+        return f"{item.owner} (ambiguous: {' / '.join(item.owner_candidates)})"
+    if item.owner_status is OwnerStatus.UNKNOWN:
+        return f"{item.owner} (unknown)"
+    if item.owner_status is OwnerStatus.UNASSIGNED:
+        return f"unassigned ({item.owner_raw})" if item.owner_raw else "unassigned"
+    return item.owner
+
+
+def due_label(item: ActionItem) -> str:
+    if item.due_date is not None:
+        return item.due_date.isoformat()
+    if item.due_raw:
+        return f"? ({item.due_raw})"
+    return "-"
+
+
+def status_label(item: ActionItem, today: date) -> str:
+    if item.is_overdue(today):
+        return "OVERDUE"
+    return item.status.value
+
+
+def item_dict(item: ActionItem, today: date) -> dict[str, Any]:
+    data = item.model_dump(mode="json", include=set(ActionItem.model_fields))
+    data["overdue"] = item.is_overdue(today)
+    return data
+
+
+def items_json(items: Sequence[ActionItem], today: date) -> str:
+    return json.dumps([item_dict(i, today) for i in items], indent=2, ensure_ascii=False)
+
+
+def render_items(
+    items: Sequence[ActionItem], today: date, console: Console, note: str | None = None
+) -> None:
+    if not items:
+        console.print("No items match.")
+        return
+    table = Table(show_lines=False)
+    table.add_column("ID", no_wrap=True)
+    table.add_column("Owner", overflow="fold")
+    table.add_column("Task", overflow="fold", ratio=3)
+    table.add_column("Due", no_wrap=True)
+    table.add_column("Status", no_wrap=True)
+    table.add_column("Src", justify="right")
+    for item in items:
+        label = status_label(item, today)
+        style = "red" if label == "OVERDUE" else ("green" if label == "done" else "")
+        table.add_row(
+            item.id,
+            owner_label(item),
+            item.task,
+            due_label(item),
+            f"[{style}]{label}[/{style}]" if style else label,
+            str(len(item.source_files)),
+        )
+    console.print(table)
+    console.print(f"{len(items)} item(s) · today = {today.isoformat()}")
+    if note:
+        console.print(note)

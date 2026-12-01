@@ -16,8 +16,22 @@ from actiontrack import __version__
 from actiontrack.config import Settings, load_settings, parse_iso_date, utc_now
 from actiontrack.ingest import IngestOptions, ingest_folder
 from actiontrack.models import ActionTrackError, StrictModeError
-from actiontrack.people import Person, load_people_yaml
-from actiontrack.report import ingest_json, make_console, make_error_console, render_ingest
+from actiontrack.people import Person, Roster, build_roster, load_people_yaml
+from actiontrack.queries import (
+    StatusFilter,
+    filter_items,
+    owner_filter,
+    possibly_theirs,
+    sort_items,
+)
+from actiontrack.report import (
+    ingest_json,
+    items_json,
+    make_console,
+    make_error_console,
+    render_ingest,
+    render_items,
+)
 from actiontrack.store import Store
 
 app = typer.Typer(
@@ -154,10 +168,46 @@ def _not_yet() -> None:
     raise typer.Exit(2)
 
 
+def _roster(store: Store, settings: Settings) -> Roster:
+    return build_roster([store.people_names()], _directory(settings))
+
+
 @app.command("list")
-def list_items() -> None:
-    """List action items."""
-    _not_yet()
+@handle_errors
+def list_items(
+    ctx: typer.Context,
+    owner: Annotated[
+        str | None,
+        typer.Option(help="Full name, 'Priya N.', alias, email, or unassigned|ambiguous|unknown."),
+    ] = None,
+    status: Annotated[StatusFilter | None, typer.Option(help="open | done | overdue")] = None,
+    due_before: Annotated[
+        str | None, typer.Option(help="Only items due strictly before YYYY-MM-DD.")
+    ] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print items as JSON.")] = False,
+) -> None:
+    """List action items. Filters combine (AND); overdue is computed against today."""
+    settings = _options(ctx).settings()
+    cutoff = parse_iso_date(due_before, "--due-before date") if due_before else None
+    with Store.open(settings.db_path) as store:
+        items = [r.to_item() for r in store.load_items()]
+        who = owner_filter(owner, _roster(store, settings)) if owner else None
+    selected = sort_items(filter_items(items, settings.today, who, status, cutoff))
+    if json_output:
+        typer.echo(items_json(selected, settings.today))
+        return
+    note = None
+    if who is not None and who.name:
+        maybe = possibly_theirs(items, who.name)
+        if maybe:
+            note = (
+                f"Note: {len(maybe)} ambiguous item(s) may also belong to {who.name}: "
+                f"{', '.join(i.id for i in maybe)} (not assigned; see `actiontrack show <id>`)."
+            )
+    if not items:
+        make_console().print("No items yet. Run `actiontrack ingest <folder>` first.")
+        return
+    render_items(selected, settings.today, make_console(), note)
 
 
 @app.command()

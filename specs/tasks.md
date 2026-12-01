@@ -29,7 +29,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 - [x] **T15** Ingest command and report (Rich + `--json`), `--strict`, `--since`, `--dedup-threshold`. Reqs: R1, R19, R20, R21, R22. Tests: `tests/test_cli_ingest.py::test_report_lists_malformed_with_reasons`, `::test_strict_exit_code`, `::test_since_filters`, `::test_missing_folder_exit_2`, `::test_ingest_json_report`
 
 ## Query and status
-- [ ] **T16** `list` with combinable filters, overdue at query time, `--json`. Reqs: R23, R24, R25, R38. Tests: `tests/test_cli_list.py::test_filters_combined[...]`, `::test_overdue_frozen_today`, `::test_owner_ambiguous_exit_3`, `::test_owner_special_values`, `::test_list_json`
+- [x] **T16** `list` with combinable filters, overdue at query time, `--json`. Reqs: R23, R24, R25, R38. Tests: `tests/test_cli_list.py::test_filters_combined[...]`, `::test_overdue_frozen_today`, `::test_owner_ambiguous_exit_3`, `::test_owner_special_values`, `::test_list_json`
 - [ ] **T17** `done` and `reopen` with audit. Reqs: R26, R35, R44. Tests: `tests/test_cli_done.py::test_done_then_reopen`, `::test_done_unknown_id_exit_4`, `::test_done_idempotent`
 
 ## Follow-up
