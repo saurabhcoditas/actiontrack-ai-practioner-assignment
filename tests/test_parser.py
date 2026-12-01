@@ -6,7 +6,15 @@ from pathlib import Path
 import pytest
 
 from actiontrack.models import Issue
-from actiontrack.parser import ParsedNote, parse_file, parse_meeting_date, read_note, split_lines
+from actiontrack.parser import (
+    ParsedNote,
+    RawItem,
+    parse_file,
+    parse_meeting_date,
+    read_note,
+    split_lines,
+    split_owner,
+)
 from tests.conftest import MALFORMED, NOTES
 
 # --------------------------------------------------------------------------- T4 pre-checks
@@ -177,3 +185,127 @@ def test_filename_date_mismatch_warning(tmp_path: Path) -> None:
     note = _note(parse_file(path))
     assert any(w.code == "DATE_FILENAME_MISMATCH" for w in note.warnings)
     assert any(w.code == "NO_ACTION_ITEMS" for w in note.warnings)
+
+
+# --------------------------------------------------------------------------- T6 items
+
+
+def _items(name: str) -> list[RawItem]:
+    return list(_note(parse_file(NOTES / name)).items)
+
+
+def test_checkbox_variants() -> None:
+    items = _items("crlf_mixed_bullets.md")
+    assert [(i.line, i.checked, i.owner_raw) for i in items] == [
+        (9, True, "Karan"),  # - [X] uppercase
+        (10, False, "Sam"),  # * [ ]
+        (11, False, "Meera"),  # + [ ]
+        (12, False, "Karan"),
+    ]
+    assert items[1].task == "cut cloud costs by 10% — proposal by 2026-10-09"
+    assert items[0].raw_line == "- [X] Karan to approve the Q4 cloud spend"
+
+
+def test_decoys_ignored() -> None:
+    blockquote = _items("decoy_blockquote.md")
+    assert [i.line for i in blockquote] == [14, 15, 16, 17]
+    assert blockquote[-1].task == "refund affected customers"  # the real one, no due
+    code_comment = _items("decoy_code_comment.md")
+    assert [i.line for i in code_comment] == [18, 19, 20, 21]
+    assert all(i.owner_raw != "Owner" for i in code_comment)
+    assert all("hardware tokens" not in i.task for i in code_comment)
+
+
+def test_offsite_yields_nine_items() -> None:
+    items = _items("offsite_messy.md")
+    assert [i.line for i in items] == [9, 10, 11, 12, 16, 17, 18, 22, 24]
+    table = items[7]
+    assert table.kind == "table"
+    assert (table.owner_raw, table.task, table.due_text) == (
+        "Anita",
+        "Refresh the brand kit",
+        "2026-10-09",
+    )
+    action = items[8]
+    assert action.kind == "action"
+    assert (action.owner_raw, action.task) == ("Karan", "circulate the offsite summary tomorrow")
+    assert items[1].owner_raw == "Karan"  # nested sub-item is independent
+
+
+@pytest.mark.parametrize(
+    ("text", "owner", "task"),
+    [
+        (
+            "Priya to send the revised quote to Acme by Friday",
+            "Priya",
+            "send the revised quote to Acme by Friday",
+        ),
+        (
+            "Priya N. to send revised quote to Acme — by Friday",
+            "Priya N.",
+            "send revised quote to Acme — by Friday",
+        ),
+        (
+            "@anita: audit colour contrast on the dashboard by Mon",
+            "@anita",
+            "audit colour contrast on the dashboard by Mon",
+        ),
+        (
+            "Anita & Rahul to agree on the component API",
+            "Anita & Rahul",
+            "agree on the component API",
+        ),
+        (
+            "Lena (with Priya) to collect user feedback on the prototype",
+            "Lena (with Priya)",
+            "collect user feedback on the prototype",
+        ),
+        ("TBD to write the design-system changelog", "TBD", "write the design-system changelog"),
+        ("everyone to submit their Q4 goals", "everyone", "submit their Q4 goals"),
+        ("**Priya** to send the slides", "Priya", "send the slides"),
+        ("priya.nair@example.com to send the slides", "priya.nair@example.com", "send the slides"),
+        ("Karan: send the deck to legal", "Karan", "send the deck to legal"),
+        ("Sam and Priya to sync on the budget", "Sam and Priya", "sync on the budget"),
+        ("Book the venue", None, "Book the venue"),
+        ("Send Acme the form to sign", None, "Send Acme the form to sign"),
+    ],
+)
+def test_owner_split(text: str, owner: str | None, task: str) -> None:
+    assert split_owner(text) == (owner, task)
+
+
+def test_empty_item_and_unparsed_candidates(tmp_path: Path) -> None:
+    path = tmp_path / "x.md"
+    path.write_text(
+        "# Meeting: X\nDate: 2026-09-01\nAttendees: Sam Okafor\n\n## Action items\n"
+        "- [ ]\n-[ ] Sam to fix the build\n1. [x] Sam to ship it\n- [] Sam to chase the vendor\n"
+        "- [ ] Book the venue\n",
+        encoding="utf-8",
+    )
+    note = _note(parse_file(path))
+    assert [(i.line, i.owner_raw, i.checked) for i in note.items] == [
+        (7, "Sam", False),
+        (8, "Sam", True),
+        (10, None, False),
+    ]
+    codes = [(w.code, w.line) for w in note.warnings]
+    assert ("EMPTY_ITEM", 6) in codes
+    assert ("UNPARSED_ITEM_LINE", 9) in codes
+    assert note.unparsed == ((9, "- [] Sam to chase the vendor"), (10, "- [ ] Book the venue"))
+
+
+def test_table_status_column_and_multiline_comment(tmp_path: Path) -> None:
+    path = tmp_path / "t.md"
+    path.write_text(
+        "# Meeting: T\nDate: 2026-09-01\nAttendees: Sam Okafor\n\n"
+        "| Task | Owner | Status |\n|---|---|---|\n| Ship it | Sam | done |\n| Plan | | |\n\n"
+        "<!--\n- [ ] Sam to ignore this\n-->\n~~~\n- [ ] Sam to ignore that\n~~~\n"
+        "- [ ] Sam to keep this <!-- note --> today\n",
+        encoding="utf-8",
+    )
+    items = _note(parse_file(path)).items
+    assert [(i.line, i.owner_raw, i.task, i.checked) for i in items] == [
+        (7, "Sam", "Ship it", True),
+        (8, None, "Plan", False),
+        (16, "Sam", "keep this today", False),
+    ]
