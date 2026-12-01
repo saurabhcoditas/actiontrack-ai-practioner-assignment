@@ -1,0 +1,44 @@
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Local app data
+.actiontrack/
+*.db
+*.sqlite3
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Google / Gmail MCP OAuth credentials and tokens
+credentials/
+.credentials/
+.gmail-mcp/
+gcp-oauth.keys.json
+client_secret*.json
+credentials*.json
+token*.json
+*.token
+*.pem
+*.key
+
+# Claude Code per-user settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
