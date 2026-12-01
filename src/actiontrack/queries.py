@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
+from typing import Any
 
 from actiontrack.models import ActionItem, OwnerStatus, Status
 from actiontrack.people import Roster, resolve_query
@@ -91,3 +93,42 @@ def possibly_theirs(items: Iterable[ActionItem], name: str) -> list[ActionItem]:
 
 def select_open_resolved(items: Iterable[ActionItem]) -> list[ActionItem]:
     return [i for i in items if i.status is Status.OPEN and i.owner_status is OwnerStatus.RESOLVED]
+
+
+def compute_stats(items: Sequence[ActionItem], today: date) -> dict[str, Any]:
+    """R36: counts by owner and status, overdue count, oldest open item."""
+    from actiontrack.report import owner_label
+
+    rows: dict[str, dict[str, Any]] = {}
+    for item in items:
+        label = owner_label(item)
+        row = rows.setdefault(
+            label, {"owner": label, "open": 0, "overdue": 0, "done": 0, "total": 0}
+        )
+        row["total"] += 1
+        if item.status is Status.DONE:
+            row["done"] += 1
+        else:
+            row["open"] += 1
+            row["overdue"] += int(item.is_overdue(today))
+    open_items = [i for i in items if i.status is Status.OPEN]
+    oldest = min(open_items, key=lambda i: (i.first_seen, id_number(i.id)), default=None)
+    return {
+        "today": today.isoformat(),
+        "total": len(items),
+        "open": len(open_items),
+        "overdue": sum(1 for i in items if i.is_overdue(today)),
+        "done": sum(1 for i in items if i.status is Status.DONE),
+        "by_owner": [rows[k] for k in sorted(rows, key=str.casefold)],
+        "by_owner_status": dict(sorted(Counter(i.owner_status.value for i in items).items())),
+        "by_due_status": dict(sorted(Counter(i.due_status.value for i in items).items())),
+        "oldest_open": None
+        if oldest is None
+        else {
+            "id": oldest.id,
+            "owner": owner_label(oldest),
+            "task": oldest.task,
+            "first_seen": oldest.first_seen.isoformat(),
+            "age_days": (today - oldest.first_seen).days,
+        },
+    }

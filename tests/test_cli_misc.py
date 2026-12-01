@@ -51,3 +51,27 @@ def test_show_linked_group_items(run: RunCli, tmp_path: Path) -> None:
 
 def test_show_unknown_exit_4(ingested: RunCli) -> None:
     assert ingested("show", "AT-0999").exit_code == 4
+
+
+# --------------------------------------------------------------------------- T22 stats
+
+
+def test_stats_counts(ingested: RunCli) -> None:
+    data = json.loads(ingested("stats", "--json").output)
+    assert (data["total"], data["open"], data["overdue"], data["done"]) == (8, 6, 4, 2)
+    rahul = next(row for row in data["by_owner"] if row["owner"] == "Rahul Mehta")
+    assert (rahul["open"], rahul["overdue"], rahul["done"], rahul["total"]) == (2, 1, 1, 3)
+    assert data["oldest_open"]["id"] == "AT-0003"
+    assert data["oldest_open"]["age_days"] == 44
+    assert data["by_owner_status"] == {"resolved": 8}
+    assert data["by_due_status"] == {"none": 2, "resolved": 6}
+    table = ingested("stats")
+    assert table.exit_code == 0
+    assert "Oldest open item: AT-0003" in table.output
+    assert "Overdue: 4" in table.output
+
+
+def test_stats_empty(run: RunCli) -> None:
+    data = json.loads(run("stats", "--json").output)
+    assert data["total"] == 0
+    assert data["oldest_open"] is None

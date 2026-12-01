@@ -4,6 +4,7 @@ renders output and maps domain errors to exit codes (design §9)."""
 from __future__ import annotations
 
 import functools
+import json
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -39,6 +40,7 @@ from actiontrack.models import (
 from actiontrack.people import Person, Roster, build_roster, load_people_yaml, resolve_query
 from actiontrack.queries import (
     StatusFilter,
+    compute_stats,
     filter_items,
     owner_filter,
     possibly_theirs,
@@ -54,6 +56,7 @@ from actiontrack.report import (
     render_ingest,
     render_items,
     render_show,
+    render_stats,
     show_json,
 )
 from actiontrack.store import Store
@@ -289,6 +292,23 @@ def show(
         typer.echo(show_json(item, linked, audit, settings.today))
     else:
         render_show(item, linked, audit, settings.today, make_console())
+
+
+@app.command()
+@handle_errors
+def stats(
+    ctx: typer.Context,
+    json_output: Annotated[bool, typer.Option("--json", help="Print as JSON.")] = False,
+) -> None:
+    """Counts by owner and status, overdue count, oldest open item."""
+    settings = _options(ctx).settings()
+    with Store.open(settings.db_path) as store:
+        items = [r.to_item() for r in store.load_items()]
+    data = compute_stats(items, settings.today)
+    if json_output:
+        typer.echo(json.dumps(data, indent=2, ensure_ascii=False))
+    else:
+        render_stats(data, make_console())
 
 
 # --------------------------------------------------------------------------- followup

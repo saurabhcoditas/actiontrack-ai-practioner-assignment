@@ -245,3 +245,38 @@ def render_show(
         console.print(table)
     else:
         console.print("Audit log: no status changes yet.")
+
+
+# --------------------------------------------------------------------------- stats (R36)
+
+
+def render_stats(stats: dict[str, Any], console: Console) -> None:
+    console.print(
+        f"Items: {stats['total']} · Open: {stats['open']} · Overdue: {stats['overdue']} · "
+        f"Done: {stats['done']} (today = {stats['today']})"
+    )
+    if stats["by_owner"]:
+        table = Table(title="By owner", title_justify="left")
+        table.add_column("Owner", overflow="fold")
+        for column in ("Open", "Overdue", "Done", "Total"):
+            table.add_column(column, justify="right")
+        for row in stats["by_owner"]:
+            table.add_row(
+                escape(row["owner"]),
+                str(row["open"]),
+                str(row["overdue"]),
+                str(row["done"]),
+                str(row["total"]),
+            )
+        console.print(table)
+    owner_status = ", ".join(f"{k} {v}" for k, v in stats["by_owner_status"].items())
+    due_status = ", ".join(f"{k} {v}" for k, v in stats["by_due_status"].items())
+    console.print(f"Owner status: {owner_status or '-'} · Due status: {due_status or '-'}")
+    oldest = stats["oldest_open"]
+    if oldest:
+        console.print(
+            Text(
+                f"Oldest open item: {oldest['id']} ({oldest['owner']}): {oldest['task']}; "
+                f"first seen {oldest['first_seen']}, {oldest['age_days']} days ago"
+            )
+        )
