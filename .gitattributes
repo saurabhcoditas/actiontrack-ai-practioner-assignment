@@ -1,0 +1,3 @@
+# Keep meeting notes and fixtures byte-exact (CRLF and binary files are deliberate test cases)
+notes/** -text
+tests/fixtures/** -text
