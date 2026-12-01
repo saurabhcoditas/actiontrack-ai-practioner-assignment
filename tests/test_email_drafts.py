@@ -146,3 +146,9 @@ def test_missing_template_file(tmp_path: Path) -> None:
 
 def test_default_template_has_subject() -> None:
     assert DEFAULT_TEMPLATE.startswith("Subject: ")
+
+
+def test_overdue_singular_day() -> None:
+    item = make("AT-0071", "demo the portal to Acme", date(2026, 10, 14))
+    draft = render_draft(PRIYA, [item], TODAY)
+    assert "[OVERDUE, 1 day]" in draft.body

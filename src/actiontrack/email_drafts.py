@@ -69,7 +69,8 @@ def item_line(item: ActionItem, today: date) -> str:
     if item.due_date is not None:
         parts.append(f"(due {item.due_date.isoformat()})")
         if item.is_overdue(today):
-            parts.append(f"[OVERDUE, {(today - item.due_date).days} days]")
+            late = (today - item.due_date).days
+            parts.append(f"[OVERDUE, {late} day{'s' if late != 1 else ''}]")
     elif item.due_raw:
         parts.append(f"(due phrase: {item.due_raw})")
     if item.source_files:
