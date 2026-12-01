@@ -1,0 +1,18 @@
+╭─────────────────────────────────────── Draft for Anita Desai (not sent) ────────────────────────────────────────╮
+│ To: anita.desai@example.com                                                                                     │
+│ Subject: Follow-up: 2 open action item(s) from our meetings                                                     │
+│                                                                                                                 │
+│ Hi Anita,                                                                                                       │
+│                                                                                                                 │
+│ Here is a summary of your open action items from recent meetings.                                               │
+│                                                                                                                 │
+│ Overdue (2):                                                                                                    │
+│ - [AT-0003] Share first wireframes (due 2026-09-03) [OVERDUE, 42 days] from 2026-09-01-quote-portal-kickoff.md  │
+│ - [AT-0007] Share updated wireframes (due 2026-09-17) [OVERDUE, 28 days] from 2026-09-15-quote-portal-weekly.md │
+│                                                                                                                 │
+│ Please reply with any updates, or let me know if something should be reassigned or closed.                      │
+│                                                                                                                 │
+│ Thanks!                                                                                                         │
+│                                                                                                                 │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Dry run: 1 draft(s) shown; Gmail was not contacted.

@@ -1,0 +1,13 @@
+┏━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━┓
+┃ ID      ┃ Owner       ┃ Task                                   ┃ Due        ┃ Status  ┃ Src ┃
+┡━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━┩
+│ AT-0003 │ Anita Desai │ share first wireframes                 │ 2026-09-03 │ OVERDUE │   1 │
+│ AT-0002 │ Rahul Mehta │ set up the staging environment         │ 2026-09-08 │ done    │   2 │
+│ AT-0005 │ Rahul Mehta │ finish login screen                    │ 2026-09-09 │ OVERDUE │   1 │
+│ AT-0001 │ Priya Nair  │ send the revised quote to Acme         │ 2026-09-11 │ done    │   3 │
+│ AT-0007 │ Anita Desai │ share updated wireframes               │ 2026-09-17 │ OVERDUE │   1 │
+│ AT-0004 │ Sam Okafor  │ confirm cloud budget with finance      │ 2026-09-18 │ OVERDUE │   2 │
+│ AT-0006 │ Meera Iyer  │ ask Acme for their procurement contact │ -          │ open    │   1 │
+│ AT-0008 │ Rahul Mehta │ fix the pagination bug                 │ -          │ open    │   1 │
+└─────────┴─────────────┴────────────────────────────────────────┴────────────┴─────────┴─────┘
+8 item(s) · today = 2026-10-15

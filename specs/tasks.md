@@ -44,6 +44,6 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 - [x] **T24** `--llm-assist`: protocol, fake, Anthropic implementation, substring validation, graceful unavailability. Reqs: R45. Tests: `tests/test_llm_assist.py::test_only_unparsed_lines_sent`, `::test_invented_owner_rejected`, `::test_invalid_payload_rejected`, `::test_unavailable_warns_and_continues`
 
 ## Verification and docs
-- [ ] **T25** End-to-end on the real `notes/` folder (expected skips, counts, ambiguity, idempotency) + perf < 2 s + golden list output. Reqs: N1–N4, R18–R20. Tests: `tests/test_e2e.py::test_real_notes_ingest`, `::test_real_notes_idempotent`, `::test_ingest_under_two_seconds`, `::test_golden_list`
+- [x] **T25** End-to-end on the real `notes/` folder (expected skips, counts, ambiguity, idempotency) + perf < 2 s + golden list output. Reqs: N1–N4, R18–R20. Tests: `tests/test_e2e.py::test_real_notes_ingest`, `::test_real_notes_idempotent`, `::test_ingest_under_two_seconds`, `::test_golden_list`
 - [ ] **T26** Phase 5 run → `docs/sample-run.md`, traceability table, gap fixes. Reqs: all
 - [ ] **T27** README, CHANGELOG, AI_USAGE (complete), GitHub Actions CI (ruff, mypy, pytest). Reqs: N7, N9
