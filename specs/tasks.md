@@ -6,7 +6,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 ## Scaffolding and core types
 - [x] **T1** Scaffold the uv project (Python 3.12 pin, `pyproject.toml` with console script `actiontrack`, src layout, ruff/mypy/pytest config, `.gitattributes` keeping `notes/` and fixtures byte-exact, `people.example.yaml`). Reqs: N9, E1. Tests: `tests/test_smoke.py::test_version_command`, `::test_help_lists_commands`
 - [x] **T2** Models, enums and domain errors with exit codes. Reqs: R6, R14, N6. Tests: `tests/test_models.py::test_is_overdue_rules`, `::test_error_exit_codes`, `::test_action_item_roundtrip_json`
-- [ ] **T3** Config: flags → env → `.env` → defaults; injectable today; Gmail settings (prefix stripped). Reqs: R6, R40, R46, N2. Tests: `tests/test_config.py::test_today_precedence`, `::test_invalid_today_raises`, `::test_dotenv_loaded_env_wins`, `::test_gmail_env_strips_tool_prefix`, `::test_default_db_path`
+- [x] **T3** Config: flags → env → `.env` → defaults; injectable today; Gmail settings (prefix stripped). Reqs: R6, R40, R46, N2. Tests: `tests/test_config.py::test_today_precedence`, `::test_invalid_today_raises`, `::test_dotenv_loaded_env_wins`, `::test_gmail_env_strips_tool_prefix`, `::test_default_db_path`
 
 ## Parser
 - [ ] **T4** File pre-checks and skip reasons (NOT_MARKDOWN, READ_ERROR, EMPTY_FILE, UNREADABLE_ENCODING). Reqs: R1, R19. Tests: `tests/test_parser.py::test_skip_codes[...]`, `::test_crlf_and_bom_normalised`
