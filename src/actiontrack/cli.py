@@ -211,9 +211,39 @@ def list_items(
 
 
 @app.command()
-def done() -> None:
-    """Mark an item as done."""
-    _not_yet()
+@handle_errors
+def done(
+    ctx: typer.Context,
+    item_id: Annotated[str, typer.Argument(metavar="ID", help="Item id, e.g. AT-0004 or 4.")],
+) -> None:
+    """Mark an item as done (completed_by=cli, audited)."""
+    settings = _options(ctx).settings()
+    with Store.open(settings.db_path) as store:
+        item, changed = store.mark_done(item_id, settings.today, utc_now())
+    console = make_console()
+    if changed:
+        console.print(f"{item.id} marked done: {item.task}")
+    else:
+        console.print(
+            f"{item.id} is already done (completed {item.completed_at}); nothing changed."
+        )
+
+
+@app.command()
+@handle_errors
+def reopen(
+    ctx: typer.Context,
+    item_id: Annotated[str, typer.Argument(metavar="ID", help="Item id, e.g. AT-0004.")],
+) -> None:
+    """Reopen an item that was marked done by mistake (audited)."""
+    settings = _options(ctx).settings()
+    with Store.open(settings.db_path) as store:
+        item, changed = store.reopen(item_id, utc_now())
+    console = make_console()
+    if changed:
+        console.print(f"{item.id} reopened: {item.task}")
+    else:
+        console.print(f"{item.id} is already open; nothing changed.")
 
 
 @app.command()

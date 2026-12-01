@@ -30,7 +30,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 
 ## Query and status
 - [x] **T16** `list` with combinable filters, overdue at query time, `--json`. Reqs: R23, R24, R25, R38. Tests: `tests/test_cli_list.py::test_filters_combined[...]`, `::test_overdue_frozen_today`, `::test_owner_ambiguous_exit_3`, `::test_owner_special_values`, `::test_list_json`
-- [ ] **T17** `done` and `reopen` with audit. Reqs: R26, R35, R44. Tests: `tests/test_cli_done.py::test_done_then_reopen`, `::test_done_unknown_id_exit_4`, `::test_done_idempotent`
+- [x] **T17** `done` and `reopen` with audit. Reqs: R26, R35, R44. Tests: `tests/test_cli_done.py::test_done_then_reopen`, `::test_done_unknown_id_exit_4`, `::test_done_idempotent`
 
 ## Follow-up
 - [ ] **T18** Email rendering: selection, order, overdue highlight, recipient, custom template. Reqs: R27, R28, R29, R42, R43. Tests: `tests/test_email_drafts.py::test_order_overdue_first`, `::test_overdue_marker`, `::test_no_email_empty_to`, `::test_custom_template`, `::test_bad_template_placeholder`
