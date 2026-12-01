@@ -14,7 +14,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 - [x] **T6** Item lines (checkbox variants, ACTION:, tables, nested), exclusion zones, owner/task split. Reqs: R3, R4, R5. Tests: `tests/test_parser.py::test_checkbox_variants`, `::test_decoys_ignored`, `::test_offsite_yields_nine_items`, `::test_owner_split[...]`, `::test_empty_item_warning`
 
 ## Dates
-- [ ] **T7** Weekday and relative phrases (P1, P2, tomorrow, EOD, EOW, next week, end of month/quarter). Reqs: R7. Tests: `tests/test_dates.py::test_real_corpus_cases[...]`, `::test_boundaries[...]`
+- [x] **T7** Weekday and relative phrases (P1, P2, tomorrow, EOD, EOW, next week, end of month/quarter). Reqs: R7. Tests: `tests/test_dates.py::test_real_corpus_cases[...]`, `::test_boundaries[...]`
 - [ ] **T8** Explicit and numeric dates, year roll, P3 ambiguity, weekday mismatch, due-before-meeting. Reqs: R7. Tests: `tests/test_dates.py::test_numeric_dates[15/03,03/15,04/05,05/05,13/13]`, `::test_year_roll`, `::test_due_weekday_mismatch`
 - [ ] **T9** Extraction (last marker, false-positive traps, phrase stripping), D2 start/event, unresolvable phrases, no due. Reqs: R8, R9. Tests: `tests/test_dates.py::test_extraction_traps[...]`, `::test_start_event_dates_unresolved`, `::test_unresolvable[...]`, `::test_no_due`
 
