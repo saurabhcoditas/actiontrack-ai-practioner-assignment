@@ -16,10 +16,11 @@ PEOPLE = Path(__file__).parent.parent / "people.example.yaml"
 
 
 class Harness:
-    def __init__(self, db: Path) -> None:
+    def __init__(self, db: Path, interactive: bool = True) -> None:
         self.db = db
         self.fake = FakeMcpSession()
         self.factory_calls = 0
+        self.interactive = interactive
 
     def _factory(self, settings: Any) -> Any:
         self.factory_calls += 1
@@ -33,7 +34,9 @@ class Harness:
             ["--db", str(self.db), "--today", TODAY.isoformat(), *args],
             input=input,
             env={**CLI_ENV, **(env or {})},
-            obj=GlobalOptions(session_factory=self._factory),
+            obj=GlobalOptions(
+                session_factory=self._factory, is_interactive=lambda: self.interactive
+            ),
         )
 
 
@@ -78,9 +81,18 @@ def test_declined_confirmation_creates_nothing(cli: Harness) -> None:
     declined = cli("followup", "Rahul Mehta", input="n\n")
     assert declined.exit_code == 1
     assert cli.fake.calls == []
-    no_input = cli("followup", "Rahul Mehta")  # non-interactive without --yes
+    no_input = cli("followup", "Rahul Mehta")  # EOF on an interactive prompt
     assert no_input.exit_code == 1
     assert cli.fake.calls == []
+
+
+def test_non_interactive_without_yes_never_waits(cli: Harness) -> None:
+    cli.interactive = False
+    result = cli("followup", "Rahul Mehta", input="y\n")  # input is ignored: no TTY
+    assert result.exit_code == 1
+    assert "pass --yes" in result.output
+    assert cli.fake.calls == []
+    assert cli.factory_calls == 0
 
 
 def test_ambiguous_owner_errors_with_candidates(tmp_path: Path) -> None:

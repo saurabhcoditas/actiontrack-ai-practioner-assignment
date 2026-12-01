@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import functools
 import json
+import sys
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -84,6 +85,8 @@ class GlobalOptions:
     people: str | None = None
     # Injected so tests can use a fake MCP session; production = local Gmail MCP over stdio.
     session_factory: Callable[[Settings], SessionFactory] = stdio_session_factory
+    # R32: without a TTY (and without --yes) never wait for an answer; abort instead.
+    is_interactive: Callable[[], bool] = lambda: sys.stdin.isatty()
 
     def settings(self, threshold: int | None = None) -> Settings:
         return load_settings(db=self.db, today=self.today, people=self.people, threshold=threshold)
@@ -378,9 +381,11 @@ def export(
 # --------------------------------------------------------------------------- followup
 
 
-def _confirm(question: str, assume_yes: bool) -> bool:
+def _confirm(question: str, assume_yes: bool, interactive: bool) -> bool:
     if assume_yes:
         return True
+    if not interactive:
+        return False
     try:
         return typer.confirm(question, default=False)
     except typer.Abort:  # EOF / non-interactive without --yes
@@ -451,9 +456,13 @@ def followup(
         console.print(f"Dry run: {len(drafts)} draft(s) shown; Gmail was not contacted.")
         return
 
-    approved = [d for d in drafts if _confirm(f"Create Gmail draft for {d.owner}?", yes)]
+    interactive = options.is_interactive()
+    approved = [
+        d for d in drafts if _confirm(f"Create Gmail draft for {d.owner}?", yes, interactive)
+    ]
     if not approved:
-        raise AbortedError("No draft created.")
+        hint = "" if yes or interactive else " (not an interactive terminal: pass --yes)"
+        raise AbortedError(f"No draft created{hint}.")
     results = create_drafts(approved, options.session_factory(settings), settings.gmail_draft_tool)
     for result in results:
         draft_id = result.draft_id or "unknown id"
