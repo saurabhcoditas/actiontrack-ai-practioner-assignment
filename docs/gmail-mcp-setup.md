@@ -1,5 +1,22 @@
 # Gmail MCP setup (Option A, primary design)
 
+> ## ⏳ Pending: your one-time Google login (needed only for the real draft run)
+> Status on 2026-12-01: `~/.gmail-mcp/` does not exist on this machine, so the real `followup` run is pending. Everything else is verified; see `docs/sample-run.md`.
+>
+> 1. **Once, in Google Cloud Console:** enable the Gmail API, create an OAuth client ID (*Desktop app*), download the JSON, and save it as `~/.gmail-mcp/gcp-oauth.keys.json`:
+>    ```bash
+>    mkdir -p ~/.gmail-mcp && chmod 700 ~/.gmail-mcp && mv ~/Downloads/client_secret_*.json ~/.gmail-mcp/gcp-oauth.keys.json
+>    ```
+> 2. **The one login command** (opens your browser; stores tokens in `~/.gmail-mcp/credentials.json`, outside the repo):
+>    ```bash
+>    npx -y @artymclabin/gmail-mcp@1.2.4 auth --scopes=gmail.compose
+>    ```
+> 3. **Real draft for one owner.** Put *your own* address for that owner in `people.yaml` so the draft is harmless, then confirm at the prompt:
+>    ```bash
+>    uv run actiontrack --people people.yaml followup "Meera Iyer"
+>    ```
+>    Open Gmail → **Drafts**: the message must be there and **not** in Sent. actiontrack can only call `draft_email`.
+
 `actiontrack followup` is its **own MCP client** (official `mcp` Python SDK). It launches a **local Gmail MCP server** over stdio, using that server's own Google OAuth login. It never uses the Claude Code session's Gmail connector (that is Option B, a documented fallback only; see the end of this file).
 
 These steps go into the README in Phase 6.

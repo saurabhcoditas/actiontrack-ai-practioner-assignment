@@ -14,9 +14,9 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 - [x] **T6** Item lines (checkbox variants, ACTION:, tables, nested), exclusion zones, owner/task split. Reqs: R3, R4, R5. Tests: `tests/test_parser.py::test_checkbox_variants`, `::test_decoys_ignored`, `::test_offsite_yields_nine_items`, `::test_owner_split[...]`, `::test_empty_item_warning`
 
 ## Dates
-- [x] **T7** Weekday and relative phrases (P1, P2, tomorrow, EOD, EOW, next week, end of month/quarter). Reqs: R7. Tests: `tests/test_dates.py::test_real_corpus_cases[...]`, `::test_boundaries[...]`
-- [x] **T8** Explicit and numeric dates, year roll, P3 ambiguity, weekday mismatch, due-before-meeting. Reqs: R7. Tests: `tests/test_dates.py::test_numeric_dates[15/03,03/15,04/05,05/05,13/13]`, `::test_year_roll`, `::test_due_weekday_mismatch`
-- [x] **T9** Extraction (last marker, false-positive traps, phrase stripping), D2 start/event, unresolvable phrases, no due. Reqs: R8, R9. Tests: `tests/test_dates.py::test_extraction_traps[...]`, `::test_start_event_dates_unresolved`, `::test_unresolvable[...]`, `::test_no_due`
+- [x] **T7** Weekday and relative phrases (P1, P2, tomorrow, EOD, EOW, next week, end of month/quarter). Reqs: R7. Tests: `tests/test_dates_relative.py::test_real_corpus_cases[...]`, `::test_boundaries[...]`
+- [x] **T8** Explicit and numeric dates, year roll, P3 ambiguity, weekday mismatch, due-before-meeting. Reqs: R7. Tests: `tests/test_dates_explicit.py::test_numeric_dates[15/03,03/15,04/05,05/05,13/13]`, `::test_year_roll`, `::test_due_weekday_mismatch`
+- [x] **T9** Extraction (last marker, false-positive traps, phrase stripping), D2 start/event, unresolvable phrases, no due. Reqs: R8, R9. Tests: `tests/test_dates_extract.py::test_extraction_traps[...]`, `::test_start_event_dates_unresolved`, `::test_unresolvable[...]`, `::test_no_due`
 
 ## People and dedup
 - [x] **T10** people.yaml loader, roster, resolution order, ambiguity, unassigned, unknown. Reqs: R10, R11, R13, R14, R39. Tests: `tests/test_people.py::test_resolution_examples[...]`, `::test_two_priyas`, `::test_invalid_people_yaml`, `::test_email_and_alias_resolve`
@@ -46,4 +46,4 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 ## Verification and docs
 - [x] **T25** End-to-end on the real `notes/` folder (expected skips, counts, ambiguity, idempotency) + perf < 2 s + golden list output. Reqs: N1–N4, R18–R20. Tests: `tests/test_e2e.py::test_real_notes_ingest`, `::test_real_notes_idempotent`, `::test_ingest_under_two_seconds`, `::test_golden_list`
 - [x] **T26** Phase 5 run → `docs/sample-run.md`, traceability table, gap fixes. Reqs: all
-- [ ] **T27** README, CHANGELOG, AI_USAGE (complete), GitHub Actions CI (ruff, mypy, pytest). Reqs: N7, N9
+- [x] **T27** README, CHANGELOG, AI_USAGE (complete), GitHub Actions CI (ruff, mypy, pytest). Reqs: N7, N9

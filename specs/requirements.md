@@ -257,7 +257,8 @@ Notation: EARS. `M` = meeting date. "today" = the injectable query date (`--toda
 | A2 | Checkbox/ACTION/table items are ingested anywhere in a note, not only under `## Action items` (09-30 offsite has real items in other sections) | Claude, survey Q4 |
 | A3 | `--status open` includes overdue items (overdue is a subset of open) | Claude (autonomous) |
 | A4 | `--due-before` is strict (`<`); items without a due date never match | Claude (autonomous) |
-| A5 | Ingest orchestration lives in `ingest.py` and the LLM fallback in `llm_assist.py` (two modules beyond the brief's list, to keep `cli.py` thin) | Claude (autonomous) |
+| A5 | Ingest orchestration lives in `ingest.py`, pure list/stats queries in `queries.py`, and the LLM fallback in `llm_assist.py` (three modules beyond the brief's list, to keep `cli.py` thin) | Claude (autonomous) |
+| A9 | Interactivity for `followup` confirmation = `sys.stdin.isatty()` (injectable). Without a TTY and without `--yes`, nothing is created (exit 1) instead of waiting (gap found in Phase 5) | Claude (autonomous) |
 | A6 | `--llm-assist` uses model `claude-opus-5-5` with structured outputs (`messages.parse`, Pydantic), effort `low`, server-side refusal fallback `"default"` | Claude (autonomous; per Claude API skill defaults) |
 | A7 | `done` timestamp = injected today; audit timestamps = injected clock (UTC) | Claude (autonomous) |
 | A8 | `.env` is read by a minimal built-in parser (no extra dependency); real environment variables win | Claude (autonomous) |

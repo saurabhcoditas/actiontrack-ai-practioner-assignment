@@ -35,6 +35,7 @@ flowchart LR
 | `people.py` | `load_people_yaml`, `build_roster`, `split_owners`, `resolve_owner` | yes |
 | `dedup.py` | `normalize_task`, `owner_key`, `fingerprint`, `find_match` | yes |
 | `ingest.py` | Orchestrates parse → roster → resolve → dedup → store, builds `IngestReport` | no (DB) |
+| `queries.py` | Owner/status/due filters, sorting, stats | yes |
 | `llm_assist.py` | `LineInterpreter` protocol, `AnthropicLineInterpreter`, validation | no (network) |
 | `store.py` | Schema, migrations, item CRUD, sources, people, audit | no (DB) |
 | `email_drafts.py` | Group/order an owner's items, render template → `EmailDraft` | yes |

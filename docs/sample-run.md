@@ -3,7 +3,7 @@
 Real output captured by running the commands below against the real `notes/` folder.
 Environment: `ACTIONTRACK_DB=.actiontrack/sample-run.db`, `ACTIONTRACK_TODAY=2026-10-15` (frozen today, so overdue is meaningful;
 the real date of the run was 2026-12-01). `people.example.yaml` holds **placeholder** example.com addresses (the notes contain no emails).
-Generated on 2026-12-01T12:33Z from commit `e2013f1`.
+Generated on 2026-12-01T12:35Z from commit `f6852bb`.
 
 ## 1. Ingest
 ### Ingest the real folder
@@ -12,7 +12,7 @@ Generated on 2026-12-01T12:33Z from commit `e2013f1`.
 $ uv run actiontrack ingest notes/
 Ingest report for notes
 Files: 36 scanned · 31 parsed · 5 skipped · 0 filtered by --since
-Items: 93 new · 23 merged · 20 updated · 0 unchanged (43 ms)
+Items: 93 new · 23 merged · 20 updated · 0 unchanged (49 ms)
 Skipped files                                                                                                                                         
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ File                         ┃ Code                ┃ Reason                                        ┃ Hint                                          ┃
@@ -58,7 +58,7 @@ Warnings (13)
 $ uv run actiontrack ingest notes/
 Ingest report for notes
 Files: 36 scanned · 31 parsed · 5 skipped · 0 filtered by --since
-Items: 0 new · 0 merged · 0 updated · 116 unchanged (30 ms)
+Items: 0 new · 0 merged · 0 updated · 116 unchanged (32 ms)
 Skipped files                                                                                                                                         
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ File                         ┃ Code                ┃ Reason                                        ┃ Hint                                          ┃
@@ -104,7 +104,7 @@ Warnings (13)
 $ uv run actiontrack ingest --strict notes/
 Ingest report for notes
 Files: 36 scanned · 31 parsed · 5 skipped · 0 filtered by --since
-Items: 0 new · 0 merged · 0 updated · 116 unchanged (46 ms)
+Items: 0 new · 0 merged · 0 updated · 116 unchanged (30 ms)
 Skipped files                                                                                                                                         
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ File                         ┃ Code                ┃ Reason                                        ┃ Hint                                          ┃
@@ -709,7 +709,7 @@ Audit log
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┓
 ┃ When (UTC)                ┃ Actor ┃ Action ┃ Status      ┃ Detail           ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━┩
-│ 2026-12-01T12:33:40+00:00 │ cli   │ done   │ open → done │ actiontrack done │
+│ 2026-12-01T12:36:08+00:00 │ cli   │ done   │ open → done │ actiontrack done │
 └───────────────────────────┴───────┴────────┴─────────────┴──────────────────┘
 [exit code: 0]
 ```
@@ -745,7 +745,7 @@ Audit log
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ When (UTC)                ┃ Actor ┃ Action ┃ Status      ┃ Detail                                         ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ 2026-12-01T12:33:29+00:00 │ note  │ done   │ open → done │ checked in 2026-09-15-quote-portal-weekly.md:9 │
+│ 2026-12-01T12:35:58+00:00 │ note  │ done   │ open → done │ checked in 2026-09-15-quote-portal-weekly.md:9 │
 └───────────────────────────┴───────┴────────┴─────────────┴────────────────────────────────────────────────┘
 [exit code: 0]
 ```
@@ -876,7 +876,7 @@ $ uv run actiontrack --people people.example.yaml followup Meera Iyer --dry-run
 │ - [AT-0051] Finalise the Q4 sales targets (due 2026-10-03) [OVERDUE, 12 days] from 2026-09-30-q4-offsite.md    │
 │ - [AT-0066] Share the Q4 pipeline forecast (due 2026-10-07) [OVERDUE, 8 days] from 2026-10-02-finance-sync.md  │
 │ - [AT-0082] Send the proposal to Orbit Labs (due 2026-10-13) [OVERDUE, 2 days] from 2026-10-10-sales-weekly.md │
-│ - [AT-0071] Demo the portal to Acme (due 2026-10-14) [OVERDUE, 1 days] from 2026-10-06-quote-portal-weekly.md  │
+│ - [AT-0071] Demo the portal to Acme (due 2026-10-14) [OVERDUE, 1 day] from 2026-10-06-quote-portal-weekly.md   │
 │                                                                                                                │
 │ No due date (2):                                                                                               │
 │ - [AT-0012] Ask Acme for their procurement contact from 2026-09-08-quote-portal-weekly.md                      │
@@ -936,33 +936,33 @@ Error: "Priya" is ambiguous: Priya Nair, Priya Shah. Use the full name, e.g. "Pr
 
 ```console
 $ uv run actiontrack --people people.example.yaml followup Priya S. --dry-run
-╭─────────────────────────────────────────────────── Draft for Priya Shah (not sent) ────────────────────────────────────────────────────╮
-│ To: priya.shah@example.com                                                                                                             │
-│ Subject: Follow-up: 8 open action item(s) from our meetings                                                                            │
-│                                                                                                                                        │
-│ Hi Priya,                                                                                                                              │
-│                                                                                                                                        │
-│ Here is a summary of your open action items from recent meetings.                                                                      │
-│                                                                                                                                        │
-│ Overdue (5):                                                                                                                           │
-│ - [AT-0009] Draft the test plan for invoice rounding (due 2026-09-11) [OVERDUE, 34 days] from 2026-09-03-billing-migration-sync.md     │
-│ - [AT-0037] Add a regression test for double charge (due 2026-09-25) [OVERDUE, 20 days] from 2026-09-21-incident-review.md             │
-│ - [AT-0042] Triage the open bug list (due 2026-09-28) [OVERDUE, 17 days] from 2026-09-25-qa-sync.md                                    │
-│ - [AT-0047] Run the invoice rounding tests (due 2026-10-01) [OVERDUE, 14 days] from 2026-09-29-billing-cutover-planning.md             │
-│ - [AT-0086] Verify invoice totals for the first 50 invoices (due 2026-10-14) [OVERDUE, 1 days] from 2026-10-12-billing-post-cutover.md │
-│                                                                                                                                        │
-│ Coming up (1):                                                                                                                         │
-│ - [AT-0080] Document the incident response steps (due 2026-10-23) from 2026-10-09-security-review.md                                   │
-│                                                                                                                                        │
-│ No due date (2):                                                                                                                       │
-│ - [AT-0014] Set up the test data from 2026-09-09-qa-standup.md                                                                         │
-│ - [AT-0070] Review the welcome email for accessibility from 2026-10-05-onboarding-retro.md                                             │
-│                                                                                                                                        │
-│ Please reply with any updates, or let me know if something should be reassigned or closed.                                             │
-│                                                                                                                                        │
-│ Thanks!                                                                                                                                │
-│                                                                                                                                        │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────────────── Draft for Priya Shah (not sent) ───────────────────────────────────────────────────╮
+│ To: priya.shah@example.com                                                                                                            │
+│ Subject: Follow-up: 8 open action item(s) from our meetings                                                                           │
+│                                                                                                                                       │
+│ Hi Priya,                                                                                                                             │
+│                                                                                                                                       │
+│ Here is a summary of your open action items from recent meetings.                                                                     │
+│                                                                                                                                       │
+│ Overdue (5):                                                                                                                          │
+│ - [AT-0009] Draft the test plan for invoice rounding (due 2026-09-11) [OVERDUE, 34 days] from 2026-09-03-billing-migration-sync.md    │
+│ - [AT-0037] Add a regression test for double charge (due 2026-09-25) [OVERDUE, 20 days] from 2026-09-21-incident-review.md            │
+│ - [AT-0042] Triage the open bug list (due 2026-09-28) [OVERDUE, 17 days] from 2026-09-25-qa-sync.md                                   │
+│ - [AT-0047] Run the invoice rounding tests (due 2026-10-01) [OVERDUE, 14 days] from 2026-09-29-billing-cutover-planning.md            │
+│ - [AT-0086] Verify invoice totals for the first 50 invoices (due 2026-10-14) [OVERDUE, 1 day] from 2026-10-12-billing-post-cutover.md │
+│                                                                                                                                       │
+│ Coming up (1):                                                                                                                        │
+│ - [AT-0080] Document the incident response steps (due 2026-10-23) from 2026-10-09-security-review.md                                  │
+│                                                                                                                                       │
+│ No due date (2):                                                                                                                      │
+│ - [AT-0014] Set up the test data from 2026-09-09-qa-standup.md                                                                        │
+│ - [AT-0070] Review the welcome email for accessibility from 2026-10-05-onboarding-retro.md                                            │
+│                                                                                                                                       │
+│ Please reply with any updates, or let me know if something should be reassigned or closed.                                            │
+│                                                                                                                                       │
+│ Thanks!                                                                                                                               │
+│                                                                                                                                       │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 Dry run: 1 draft(s) shown; Gmail was not contacted.
 [exit code: 0]
 ```
@@ -1025,7 +1025,7 @@ Skipped 11 open item(s) without a single resolved owner (ambiguous/unknown/unass
 ╭─────────────────────────────────────────────────── Draft for Lena Fischer (not sent) ────────────────────────────────────────────────────╮
 ╭─────────────────────────────────────── Draft for Meera Iyer (not sent) ────────────────────────────────────────╮
 ╭────────────────────────────────────────── Draft for Priya Nair (not sent) ───────────────────────────────────────────╮
-╭─────────────────────────────────────────────────── Draft for Priya Shah (not sent) ────────────────────────────────────────────────────╮
+╭─────────────────────────────────────────────────── Draft for Priya Shah (not sent) ───────────────────────────────────────────────────╮
 ╭────────────────────────────────────── Draft for Rahul Mehta (not sent) ───────────────────────────────────────╮
 ╭───────────────────────────────────────────── Draft for Rahul Verma (not sent) ──────────────────────────────────────────────╮
 ╭─────────────────────────────────────────────── Draft for Sam Okafor (not sent) ────────────────────────────────────────────────╮
@@ -1081,7 +1081,6 @@ $ env GMAIL_OAUTH_PATH=/Users/coditas/.gmail-mcp/gcp-oauth.keys.json GMAIL_CREDE
 │                                                                                                                                │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ⚠ NO_RECIPIENT_EMAIL: no email for Sam Okafor (add it to people.yaml); the draft will have an empty To.
-npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
 Error: OAuth keys file not found. Please place gcp-oauth.keys.json in current directory or /Users/coditas/.gmail-mcp
 Error: Gmail MCP server could not be used: Connection closed. See docs/gmail-mcp-setup.md (is it installed and authorised?).
 [exit code: 5]
@@ -1100,7 +1099,7 @@ src/actiontrack/cli.py              230     10     56      4    95%   103, 111, 
 src/actiontrack/config.py            90      2     18      1    97%   41, 79
 src/actiontrack/dates.py            181      5     72      2    97%   103-104, 205, 282-283
 src/actiontrack/dedup.py             49      0     14      0   100%
-src/actiontrack/email_drafts.py      69      0     14      1    99%   75->78
+src/actiontrack/email_drafts.py      70      0     14      1    99%   76->79
 src/actiontrack/gmail_mcp.py         98      6     14      3    92%   129-130, 161, 164, 167, 176
 src/actiontrack/ingest.py           210      6     62      2    97%   298, 308-309, 381-383
 src/actiontrack/llm_assist.py        70      8     16      2    88%   88-89, 124, 129-133
@@ -1111,8 +1110,8 @@ src/actiontrack/queries.py           67      0     20      0   100%
 src/actiontrack/report.py           175     11     72     14    90%   57->60, 84, 86, 88, 96, 120-121, 143, 190->192, 194, 196, 199->201, 205-206, 260->274, 278->exit
 src/actiontrack/store.py            141      3     18      0    98%   100-101, 138
 -----------------------------------------------------------------------------
-TOTAL                              1960     64    544     43    96%
-325 passed in 10.30s
+TOTAL                              1961     64    544     43    96%
+326 passed in 10.87s
 
 $ uv run ruff check . && uv run ruff format --check .
 All checks passed!

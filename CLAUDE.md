@@ -33,6 +33,9 @@ Global options: `--db PATH` / `ACTIONTRACK_DB` (default `.actiontrack/actiontrac
 - `email_drafts.py`: groups an owner's open/overdue items and renders subject and body from a template.
 - `gmail_mcp.py`: MCP client wrapper with a draft-only allowlist and the send guard.
 - `report.py`: Rich tables and the ingest report. JSON/CSV/MD output.
+- `ingest.py`: orchestrates parse → roster → resolve → dedup → store; builds `IngestReport`.
+- `queries.py`: pure filters, sorting and stats for `list` / `stats` / `followup --all`.
+- `llm_assist.py`: optional `--llm-assist` (`LineInterpreter` protocol, verbatim validation). Off by default.
 
 ## Hard rules
 - **NEVER send email.** The app may call only the allowlisted draft tool (`draft_email` on the local Gmail MCP server, see `docs/gmail-mcp-setup.md`). `gmail_mcp.py` raises `ForbiddenToolError` for any other tool, especially anything matching `send|reply|forward|filter`. This applies to Claude Code too: never invoke a Gmail send, reply or forward tool.
