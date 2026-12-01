@@ -26,7 +26,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 ## Storage and ingest
 - [x] **T13** SQLite schema v1, migrations via `user_version`, item/source/meeting/people CRUD, audit log, ID sequence. Reqs: R6, R44. Tests: `tests/test_store.py::test_migrate_idempotent`, `::test_insert_and_load_item`, `::test_next_id_sequence`, `::test_audit_entries`
 - [x] **T14** Ingest service: roster pass, resolve, dedup insert/merge, done from note, P8 rules, idempotency, D1 group ids, D4 roster report. Reqs: R12, R15, R16, R17, R18. Tests: `tests/test_ingest.py::test_same_item_three_meetings_one_item`, `::test_reingest_is_idempotent`, `::test_checked_later_marks_done`, `::test_cli_status_not_overwritten`, `::test_reappeared_after_done_warning`, `::test_split_items_share_group_id`, `::test_roster_matches_reported`
-- [ ] **T15** Ingest command and report (Rich + `--json`), `--strict`, `--since`, `--dedup-threshold`. Reqs: R1, R19, R20, R21, R22. Tests: `tests/test_cli_ingest.py::test_report_lists_malformed_with_reasons`, `::test_strict_exit_code`, `::test_since_filters`, `::test_missing_folder_exit_2`, `::test_ingest_json_report`
+- [x] **T15** Ingest command and report (Rich + `--json`), `--strict`, `--since`, `--dedup-threshold`. Reqs: R1, R19, R20, R21, R22. Tests: `tests/test_cli_ingest.py::test_report_lists_malformed_with_reasons`, `::test_strict_exit_code`, `::test_since_filters`, `::test_missing_folder_exit_2`, `::test_ingest_json_report`
 
 ## Query and status
 - [ ] **T16** `list` with combinable filters, overdue at query time, `--json`. Reqs: R23, R24, R25, R38. Tests: `tests/test_cli_list.py::test_filters_combined[...]`, `::test_overdue_frozen_today`, `::test_owner_ambiguous_exit_3`, `::test_owner_special_values`, `::test_list_json`
