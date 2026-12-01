@@ -35,7 +35,8 @@ Global options: `--db PATH` / `ACTIONTRACK_DB` (default `.actiontrack/actiontrac
 - `report.py`: Rich tables and the ingest report. JSON/CSV/MD output.
 
 ## Hard rules
-- **NEVER send email.** Only the allowlisted draft tool (`create_draft`) may be called. `gmail_mcp.py` raises `ForbiddenToolError` for any other tool, especially anything matching `send|reply|forward`. This applies to Claude Code too: never invoke a Gmail send, reply or forward tool.
+- **NEVER send email.** The app may call only the allowlisted draft tool (`draft_email` on the local Gmail MCP server, see `docs/gmail-mcp-setup.md`). `gmail_mcp.py` raises `ForbiddenToolError` for any other tool, especially anything matching `send|reply|forward|filter`. This applies to Claude Code too: never invoke a Gmail send, reply or forward tool.
+- **Enforced by settings:** `.claude/settings.json` `permissions.deny` blocks the Gmail send, reply, forward and filter tools (claude.ai connector plus a local server registered as `gmail` or `gmail-local`). Never remove or weaken these rules. If a new Gmail server or tool is added, add its send-like tools to the deny list in the same change.
 - **Deterministic code only** for dates, owner resolution, status, overdue, dedup, and storage. An LLM is never used for these. The optional `--llm-assist` sees only lines the rules could not parse, and its output is Pydantic-validated.
 - **Overdue is computed at query time** (`status == open and due_date < today`). Never store it.
 - **Never invent data.** Missing or unclear owner, date, or email → `unassigned` / `ambiguous` / `unresolved` / empty To, plus a warning. Never use a filename date as a meeting date (D3). Never turn a start or event date into a deadline (D2).
