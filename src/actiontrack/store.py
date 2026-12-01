@@ -16,10 +16,12 @@ from typing import Any, Self
 from actiontrack.models import (
     ActionItem,
     AuditEntry,
+    CompletedBy,
     ConfigError,
     ItemNotFoundError,
     Meeting,
     SourceRef,
+    Status,
 )
 
 MIGRATIONS: tuple[str, ...] = (
@@ -325,3 +327,53 @@ class Store:
                 "SELECT * FROM audit_log WHERE item_id = ? ORDER BY id", (item_id,)
             )
         ]
+
+    # ------------------------------------------------------------------ CLI status changes
+
+    def mark_done(self, item_id: str, today: date, at: datetime) -> tuple[ItemRecord, bool]:
+        """R26: open → done (completed_by=cli). Already done → unchanged."""
+        item = self.get_item(item_id)
+        if item.status is Status.DONE:
+            return item, False
+        item.status = Status.DONE
+        item.completed_at = today
+        item.completed_by = CompletedBy.CLI
+        item.status_source = "cli"
+        self.update_item(item)
+        self.add_audit(
+            AuditEntry(
+                item_id=item.id,
+                at=at,
+                actor="cli",
+                action="done",
+                old_status="open",
+                new_status="done",
+                detail="actiontrack done",
+            )
+        )
+        self.commit()
+        return item, True
+
+    def reopen(self, item_id: str, at: datetime) -> tuple[ItemRecord, bool]:
+        """R35: done → open, clearing completion fields. Already open → unchanged."""
+        item = self.get_item(item_id)
+        if item.status is Status.OPEN:
+            return item, False
+        item.status = Status.OPEN
+        item.completed_at = None
+        item.completed_by = None
+        item.status_source = "cli"
+        self.update_item(item)
+        self.add_audit(
+            AuditEntry(
+                item_id=item.id,
+                at=at,
+                actor="cli",
+                action="reopen",
+                old_status="done",
+                new_status="open",
+                detail="actiontrack reopen",
+            )
+        )
+        self.commit()
+        return item, True
