@@ -20,7 +20,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 
 ## People and dedup
 - [x] **T10** people.yaml loader, roster, resolution order, ambiguity, unassigned, unknown. Reqs: R10, R11, R13, R14, R39. Tests: `tests/test_people.py::test_resolution_examples[...]`, `::test_two_priyas`, `::test_invalid_people_yaml`, `::test_email_and_alias_resolve`
-- [ ] **T11** Owner splitting (D1), collaborators, D4 roster fallback flag. Reqs: R12, R15. Tests: `tests/test_people.py::test_split_owners[...]`, `::test_no_attendees_uses_roster_if_unique`
+- [x] **T11** Owner splitting (D1), collaborators, D4 roster fallback flag. Reqs: R12, R15. Tests: `tests/test_people.py::test_split_owners[...]`, `::test_no_attendees_uses_roster_if_unique`
 - [ ] **T12** Normalisation, owner key, fingerprint, fuzzy match (token_sort_ratio ≥ 88). Reqs: R16. Tests: `tests/test_dedup.py::test_real_duplicates_fingerprint_equal[...]`, `::test_near_misses_do_not_match[...]`, `::test_threshold_configurable`
 
 ## Storage and ingest

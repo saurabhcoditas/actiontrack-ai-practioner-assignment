@@ -256,3 +256,29 @@ def resolve_query(name: str, roster: Roster) -> Person:
         raise UnknownOwnerError(name)
     person = roster.get(result.owner)
     return person or Person(result.owner, result.email)
+
+
+# --------------------------------------------------------------------------- D1 splitting (T11)
+
+_WITH = re.compile(r"\(\s*with\s+(?P<who>[^)]*)\)", re.IGNORECASE)
+_SEPARATORS = re.compile(r"\s*(?:&|,|\band\b)\s*", re.IGNORECASE)
+
+
+def _split_names(text: str) -> list[str]:
+    names: list[str] = []
+    for part in _SEPARATORS.split(text):
+        clean = " ".join(part.split())
+        if clean and clean.casefold() not in (n.casefold() for n in names):
+            names.append(clean)
+    return names
+
+
+def split_owners(raw: str | None) -> tuple[list[str | None], list[str]]:
+    """D1: 'A & B' / 'A and B' / 'A, B' → several owners; 'A (with B)' → owner A, collaborator B."""
+    if raw is None:
+        return [None], []
+    collaborators: list[str] = []
+    for match in _WITH.finditer(raw):
+        collaborators.extend(_split_names(match["who"]))
+    owners: list[str | None] = list(_split_names(_WITH.sub(" ", raw)))
+    return (owners or [None]), collaborators

@@ -12,6 +12,7 @@ from actiontrack.people import (
     load_people_yaml,
     resolve_owner,
     resolve_query,
+    split_owners,
 )
 
 KICKOFF = ["Priya Nair", "Rahul Mehta", "Anita Desai", "Sam Okafor"]
@@ -164,3 +165,39 @@ def test_roster_merges_directory_and_is_sorted() -> None:
     nair = roster.get("PRIYA NAIR")
     assert nair is not None
     assert nair.email == "priya.nair@example.com"
+
+
+# --------------------------------------------------------------------------- T11
+
+
+@pytest.mark.parametrize(
+    ("raw", "owners", "collaborators"),
+    [
+        ("Anita & Rahul", ["Anita", "Rahul"], []),
+        ("Sam and Priya", ["Sam", "Priya"], []),
+        ("Karan, Sam", ["Karan", "Sam"], []),
+        ("Lena (with Priya)", ["Lena"], ["Priya"]),
+        ("Lena (with Priya and Sam)", ["Lena"], ["Priya", "Sam"]),
+        ("Priya N.", ["Priya N."], []),
+        ("@anita", ["@anita"], []),
+        ("Everyone", ["Everyone"], []),
+        (None, [None], []),
+        ("Anita & Anita", ["Anita"], []),
+    ],
+)
+def test_split_owners(raw: str | None, owners: list[str | None], collaborators: list[str]) -> None:
+    assert split_owners(raw) == (owners, collaborators)
+
+
+def test_no_attendees_uses_roster_if_unique(roster: Roster) -> None:
+    sam = resolve_owner("Sam", [], roster)  # 2026-09-23-standup.md: no attendee list (D4)
+    assert (sam.status, sam.owner, sam.via_roster, sam.warning) == (
+        OwnerStatus.RESOLVED,
+        "Sam Okafor",
+        True,
+        None,
+    )
+    rahul = resolve_owner("Rahul", [], roster)
+    assert rahul.status is OwnerStatus.AMBIGUOUS
+    assert rahul.via_roster is True
+    assert rahul.candidates == ("Rahul Mehta", "Rahul Verma")
