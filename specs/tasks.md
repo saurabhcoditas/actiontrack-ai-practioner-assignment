@@ -9,7 +9,7 @@ Order: scaffolding → models → parser → dates → people → dedup → stor
 - [x] **T3** Config: flags → env → `.env` → defaults; injectable today; Gmail settings (prefix stripped). Reqs: R6, R40, R46, N2. Tests: `tests/test_config.py::test_today_precedence`, `::test_invalid_today_raises`, `::test_dotenv_loaded_env_wins`, `::test_gmail_env_strips_tool_prefix`, `::test_default_db_path`
 
 ## Parser
-- [ ] **T4** File pre-checks and skip reasons (NOT_MARKDOWN, READ_ERROR, EMPTY_FILE, UNREADABLE_ENCODING). Reqs: R1, R19. Tests: `tests/test_parser.py::test_skip_codes[...]`, `::test_crlf_and_bom_normalised`
+- [x] **T4** File pre-checks and skip reasons (NOT_MARKDOWN, READ_ERROR, EMPTY_FILE, UNREADABLE_ENCODING). Reqs: R1, R19. Tests: `tests/test_parser.py::test_skip_codes[...]`, `::test_crlf_and_bom_normalised`
 - [ ] **T5** Header: title, date formats, attendees, front matter, D3 hint, D4 warning, weekday mismatch. Reqs: R2, R15, R19. Tests: `tests/test_parser.py::test_header_formats[...]`, `::test_invalid_date_skipped_with_filename_hint`, `::test_missing_attendees_warning`, `::test_malformed_front_matter`
 - [ ] **T6** Item lines (checkbox variants, ACTION:, tables, nested), exclusion zones, owner/task split. Reqs: R3, R4, R5. Tests: `tests/test_parser.py::test_checkbox_variants`, `::test_decoys_ignored`, `::test_offsite_yields_nine_items`, `::test_owner_split[...]`, `::test_empty_item_warning`
 
